@@ -2,13 +2,6 @@ name: Render JEE lesson 0.1 — Motion Basics
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "scenes/motion_basics.py"
-      - "scenes/teaching_tools.py"
-      - "scripts/**"
-      - "requirements.txt"
 
 permissions:
   contents: read
