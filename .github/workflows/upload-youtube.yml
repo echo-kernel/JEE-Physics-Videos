@@ -6,7 +6,7 @@ on:
       run_id:
         description: "GitHub Actions run ID containing the rendered MP4 artifact"
         required: true
-        default: "46923330874"
+        default: "46928095503"
         type: string
       artifact_name:
         description: "Exact artifact name from the completed render run"
@@ -26,12 +26,12 @@ on:
       privacy_status:
         description: "Who can view the uploaded video"
         required: true
-        default: private
+        default: public
         type: choice
         options:
-          - private
-          - unlisted
           - public
+          - unlisted
+          - private
 
 permissions:
   contents: read
