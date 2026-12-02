@@ -1,4 +1,4 @@
-name: Render JEE SHM lesson
+name: Render JEE lesson 0.1 — Motion Basics
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ on:
     paths:
       - "scenes/**"
       - "scripts/**"
-      - "narration.json"
+      - "narration_motion_basics.json"
       - "requirements.txt"
       - ".github/workflows/render-shm.yml"
 
@@ -38,7 +38,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Download offline Piper voices
+      - name: Download Piper voice models
         run: |
           mkdir -p media/voices
           BASE="https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US"
@@ -47,23 +47,23 @@ jobs:
           curl -fL "$BASE/lessac/medium/en_US-lessac-medium.onnx" -o media/voices/en_US-lessac-medium.onnx
           curl -fL "$BASE/lessac/medium/en_US-lessac-medium.onnx.json" -o media/voices/en_US-lessac-medium.onnx.json
 
-      - name: Generate narration (local Piper first, Edge TTS backup)
-        run: python scripts/generate_voice.py
+      - name: Generate offline narration
+        run: python scripts/generate_voice.py narration_motion_basics.json
 
-      - name: Render SHM lesson
-        run: manim -qm scenes/shm_lesson.py SHMLesson
+      - name: Render lesson video
+        run: manim -qm scenes/motion_basics.py MotionBasicsLesson
 
       - name: Prepare MP4
         run: |
           mkdir -p output
-          VIDEO=$(find media/videos -type f -name "SHMLesson.mp4" | head -n 1)
+          VIDEO=$(find media/videos -type f -name "MotionBasicsLesson.mp4" | head -n 1)
           test -n "$VIDEO"
-          cp "$VIDEO" output/JEE-SHM-Lesson.mp4
+          cp "$VIDEO" output/JEE-Physics-00-01-Motion-Basics.mp4
 
       - name: Upload finished video
         uses: actions/upload-artifact@v4
         with:
-          name: JEE-SHM-Lesson
-          path: output/JEE-SHM-Lesson.mp4
+          name: JEE-Physics-00-01-Motion-Basics
+          path: output/JEE-Physics-00-01-Motion-Basics.mp4
           if-no-files-found: error
           retention-days: 7
