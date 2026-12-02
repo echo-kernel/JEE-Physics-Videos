@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "scenes/motion_basics.py"
+      - "scenes/teaching_tools.py"
       - "narration_motion_basics.json"
       - "scripts/generate_voice.py"
       - "scripts/upload_youtube.py"
