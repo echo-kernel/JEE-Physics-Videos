@@ -2,10 +2,17 @@ name: Render and upload JEE lesson 0.1 — Motion Basics
 
 on:
   workflow_dispatch:
+    inputs:
+      upload_to_youtube:
+        description: "Publish the rendered lesson to YouTube"
+        required: true
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
       - "scenes/motion_basics.py"
+      - "scenes/teaching_tools.py"
       - "scenes/teaching_tools.py"
       - "narration_motion_basics.json"
       - "scripts/generate_voice.py"
@@ -82,7 +89,8 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Automatically upload finished lesson to YouTube
+      - name: Upload finished lesson to YouTube (explicit opt-in only)
+        if: github.event_name == 'workflow_dispatch' && inputs.upload_to_youtube == true
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
