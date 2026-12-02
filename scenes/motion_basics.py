@@ -2,6 +2,7 @@ from pathlib import Path
 import json
 import numpy as np
 from manim import *
+from scenes.teaching_tools import TeachingToolsMixin
 
 ROOT = Path(__file__).resolve().parents[1]
 AUDIO = ROOT / "media" / "narration"
@@ -17,7 +18,7 @@ BLUE = "#548BFF"
 PURPLE = "#A78BFA"
 
 
-class MotionBasicsLesson(Scene):
+class MotionBasicsLesson(TeachingToolsMixin, Scene):
     """Detailed JEE foundation lesson: motion, position, distance, velocity and acceleration."""
 
     def setup(self):
@@ -97,7 +98,9 @@ class MotionBasicsLesson(Scene):
             Text("Platform observer: train is moving", font_size=20, color=GOLD)
         ).arrange(DOWN, buff=0.22).to_edge(DOWN, buff=0.35)
         self.play(Create(train), FadeIn(windows, passenger), run_time=0.8)
+        self.point_at(passenger)
         self.play(Create(platform), FadeIn(observer), run_time=0.5)
+        self.point_at(observer)
         self.play(FadeIn(labels), run_time=0.45)
         self.pause_for_voice(d, 1.9)
         self.clear(h, train, windows, passenger, platform, observer, labels)
@@ -118,7 +121,9 @@ class MotionBasicsLesson(Scene):
         note = Text("Position = coordinate of the object at that instant",
                     font_size=22, color=WHITE).to_edge(DOWN, buff=0.3)
         self.play(Create(line), run_time=0.8)
+        self.point_at(line.n2p(0))
         self.play(FadeIn(origin, right, left), FadeIn(labels), run_time=0.65)
+        self.point_at(labels[1])
         self.play(FadeIn(note), run_time=0.35)
         self.pause_for_voice(d, 1.9)
         self.clear(h, line, origin, right, left, labels, note)
@@ -137,6 +142,7 @@ class MotionBasicsLesson(Scene):
             MathTex("Distance=4+3=7\\,m", color=WHITE).scale(1.15).to_edge(DOWN, buff=0.45)
         )
         self.play(FadeIn(start, middle, finish), GrowArrow(a1), GrowArrow(a2), run_time=1.0)
+        self.trace_path(a1, run_time=0.9)
         self.play(FadeIn(labs), run_time=0.5)
         self.pause_for_voice(d, 1.8)
         self.clear(h, start, middle, finish, a1, a2, labs)
@@ -154,7 +160,9 @@ class MotionBasicsLesson(Scene):
         formula = MathTex(r"\Delta x=x_f-x_i=+1-0=+1\,m", color=PURPLE).scale(1.0).to_edge(DOWN, buff=0.35)
         self.play(Create(axis), FadeIn(dots), run_time=0.75)
         self.play(GrowArrow(move), GrowArrow(back), run_time=0.9)
-        self.play(GrowArrow(net), Write(formula), run_time=0.75)
+        self.play(GrowArrow(net), run_time=0.45)
+        self.write_step(formula, run_time=1.0)
+        self.point_at(formula)
         self.pause_for_voice(d, 2.4)
         self.clear(h, axis, dots, move, back, net, formula)
 
@@ -166,9 +174,10 @@ class MotionBasicsLesson(Scene):
         example = MathTex(r"\frac{100\,m}{20\,s}=5\,m/s", color=GOLD).scale(1.25).next_to(eq, DOWN, buff=0.6)
         conversion = MathTex(r"1\,km/h=\frac{5}{18}\,m/s", color=WHITE).scale(1.0).next_to(example, DOWN, buff=0.55)
         scalar = Text("No direction sign is attached to speed.", font_size=22, color=MUTED).to_edge(DOWN)
-        self.play(Write(eq), run_time=1.0)
-        self.play(Write(example), run_time=0.75)
-        self.play(Write(conversion), FadeIn(scalar), run_time=0.7)
+        self.write_step(eq, run_time=1.2)
+        self.write_step(example, run_time=0.9)
+        self.write_step(conversion, run_time=0.9)
+        self.point_at(scalar)
         self.pause_for_voice(d, 2.5)
         self.clear(h, eq, example, conversion, scalar)
 
@@ -181,7 +190,7 @@ class MotionBasicsLesson(Scene):
             MathTex(r"\text{Average velocity}=\frac{+1}{7}=+0.143\,m/s", color=CYAN),
             Text("Same journey. Different quantities.", font_size=23, color=WHITE)
         ).arrange(DOWN, buff=0.42).scale(0.9).next_to(eq, DOWN, buff=0.55)
-        self.play(Write(eq), run_time=0.8)
+        self.write_step(eq, run_time=1.0)
         self.play(LaggedStart(*[FadeIn(x, shift=UP * 0.1) for x in rows], lag_ratio=0.18), run_time=1.0)
         self.pause_for_voice(d, 1.9)
         self.clear(h, eq, rows)
@@ -202,8 +211,10 @@ class MotionBasicsLesson(Scene):
             MathTex(r"v=\frac{dx}{dt}", color=GOLD)
         ).arrange(DOWN, buff=0.25).scale(0.9).to_edge(DOWN, buff=0.25)
         self.play(Create(axes), Create(curve), run_time=1.0)
+        self.trace_path(curve, run_time=1.2)
         self.play(FadeIn(dot), Create(tangent), run_time=0.65)
-        self.play(Write(formulas), run_time=0.7)
+        self.write_step(formulas[0], run_time=0.9)
+        self.write_step(formulas[1], run_time=0.8)
         self.pause_for_voice(d, 2.4)
         self.clear(h, axes, curve, tangent, dot, formulas)
 
@@ -218,9 +229,10 @@ class MotionBasicsLesson(Scene):
         ).arrange(RIGHT, buff=0.75).next_to(equation, DOWN, buff=0.55)
         result = MathTex(r"a=\frac{10-2}{4}=2\,m/s^2", color=GOLD).scale(1.2).next_to(values, DOWN, buff=0.65)
         instant = MathTex(r"a=\frac{dv}{dt}=\frac{d^2x}{dt^2}", color=CYAN).scale(0.95).to_edge(DOWN, buff=0.35)
-        self.play(Write(equation), run_time=0.85)
-        self.play(FadeIn(values), Write(result), run_time=1.0)
-        self.play(Write(instant), run_time=0.65)
+        self.write_step(equation, run_time=1.0)
+        self.play(FadeIn(values), run_time=0.45)
+        self.write_step(result, run_time=1.0)
+        self.write_step(instant, run_time=0.85)
         self.pause_for_voice(d, 2.5)
         self.clear(h, equation, values, result, instant)
 
@@ -270,8 +282,12 @@ class MotionBasicsLesson(Scene):
             MathTex(r"Average velocity=+3/5=+0.6\,m/s", color=CYAN)
         ).arrange(DOWN, buff=0.19).scale(0.72).to_edge(DOWN, buff=0.12)
         self.play(Create(path), FadeIn(dots), FadeIn(labels), run_time=0.8)
-        self.play(GrowArrow(forward), GrowArrow(backward), run_time=0.7)
-        self.play(LaggedStart(*[Write(x) for x in answers], lag_ratio=0.15), run_time=1.8)
+        self.point_at(labels[0])
+        self.play(GrowArrow(forward), run_time=0.45)
+        self.trace_path(forward, run_time=0.7)
+        self.trace_path(backward, run_time=0.6)
+        for answer in answers:
+            self.write_step(answer, run_time=0.55)
         self.pause_for_voice(d, 3.5)
         self.clear(h, path, dots, labels, forward, backward, answers)
 
@@ -290,7 +306,8 @@ class MotionBasicsLesson(Scene):
         ).arrange(DOWN, buff=0.32).scale(0.76).to_edge(DOWN, buff=0.3)
         self.play(LaggedStart(*[FadeIn(x) for x in questions], lag_ratio=0.18), run_time=1.2)
         self.wait(min(2.0, max(0.5, d * 0.18)))
-        self.play(LaggedStart(*[Write(x) for x in answers], lag_ratio=0.2), run_time=1.3)
+        for answer in answers:
+            self.write_step(answer, run_time=0.65)
         self.pause_for_voice(d, 3.0)
         self.clear(h, questions, answers)
 
