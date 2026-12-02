@@ -73,5 +73,5 @@ jobs:
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           VIDEO_TITLE: "CurioMotion Explains | The Complete JEE Physics Series"
           VIDEO_DESCRIPTION: "Welcome to CurioMotion Explains. A step-by-step JEE Main and JEE Advanced Physics course, starting with Kinematics. Follow @curiomotionexplains."
-          VIDEO_PRIVACY: private
+          VIDEO_PRIVACY: public
         run: python scripts/upload_youtube.py
