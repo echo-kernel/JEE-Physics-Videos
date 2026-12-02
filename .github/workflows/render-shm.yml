@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "scenes/motion_basics.py"
+      - "scenes/teaching_tools.py"
       - "scripts/**"
       - "requirements.txt"
 
@@ -64,24 +65,5 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Install YouTube upload dependencies
-        run: python -m pip install --upgrade google-api-python-client google-auth google-auth-httplib2 google-auth-oauthlib pillow
-
-      - name: Prepare video for YouTube upload
-        run: |
-          mkdir -p downloaded-video
-          cp output/JEE-Physics-00-01-Motion-Basics.mp4 downloaded-video/JEE-Physics-00-01-Motion-Basics.mp4
-
-      - name: Automatically upload Motion Basics to YouTube (Public)
-        env:
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          VIDEO_TITLE: "Motion in Physics | Position, Distance, Displacement & Velocity | JEE Main + Advanced"
-          VIDEO_DESCRIPTION: "Understand the foundations of kinematics: position, distance, displacement, average speed, velocity and acceleration, with worked JEE-level examples. CurioMotion Explains. #JEEPhysics #Kinematics #JEEMain"
-          VIDEO_TAGS: "JEE Physics, Kinematics, Motion in One Dimension, Distance and Displacement, Velocity, Acceleration, JEE Main, JEE Advanced, CurioMotion Explains"
-          THUMBNAIL_TITLE: "MOTION BASICS"
-          THUMBNAIL_SUBTITLE: "POSITION • DISPLACEMENT • VELOCITY"
-          THUMBNAIL_FORMULA: "THE FIRST STEP IN KINEMATICS"
-          VIDEO_PRIVACY: public
-        run: python scripts/upload_youtube.py
+      - name: Print review-only notice
+        run: echo "Render complete. No YouTube upload was attempted. Review the MP4 artifact before separately approving publication."
