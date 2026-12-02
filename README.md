@@ -1,45 +1,23 @@
-# JEE Physics Videos
+# CurioMotion Explains — JEE Video Course
 
-Free, GitHub-powered educational video generation for JEE Physics.
+A free, GitHub-powered video course for JEE Main and JEE Advanced. The first public video is a series introduction; the teaching sequence then begins with **Kinematics**.
 
-## First video: Simple Harmonic Motion (SHM)
+## Course video standard
+- Topic lessons target **10–15 minutes**, with separate videos for substantial subtopics.
+- Class 11/12 and JEE depth: physical intuition, definitions, derivations, graphs, diagrams, worked examples, Main-level problem solving and Advanced enrichment where relevant.
+- Difficult ideas are explained in simple language without skipping the mathematics.
+- Actual PYQs are included only after checking the original paper and answer key. Each is tagged with exam, year, session and question reference. Original practice questions are never labelled PYQs.
+- Equations and diagrams are revealed in sync with narration, not dumped onto one static page.
+- One consistent offline Piper Ryan voice is used throughout.
+- Lesson endings promote **@curiomotionexplains**.
 
-This repository uses:
-- [Manim Community Edition](https://github.com/ManimCommunity/manim) for mathematical animations.
-- [GitHub Actions](https://docs.github.com/actions) to render the MP4 in the cloud.
-- Microsoft Edge's Indian English neural voice via the community `edge-tts` package for narration (no API key; availability depends on the upstream free service).
+## Video rendering
+- Manim Community Edition creates mathematical animations.
+- GitHub Actions renders videos in the cloud.
+- Piper TTS creates offline narration.
+- FFmpeg assembles audio/video output.
 
-## Generate the video
+See [the 45-day launch and Kinematics plan](course/LAUNCH-45-DAY-PLAN.md) for the production sequence and lesson standards.
 
-1. Open the **Actions** tab in this repository.
-2. Select **Render JEE SHM lesson**.
-3. Press **Run workflow**.
-4. Wait for the workflow to finish.
-5. Open the successful run and download the **JEE-SHM-Lesson** artifact.
-
-A push to the main branch that changes the scene, narration, or workflow also triggers a render.
-
-## What the lesson covers
-
-1. What SHM means and the restoring-force condition.
-2. The equation (a=-\omega^2x).
-3. Displacement, velocity and acceleration relations.
-4. Spring-mass oscillation and the displacement-time graph.
-5. A worked JEE Main numerical.
-6. A JEE Advanced checkpoint and recap.
-
-## Free-tier note
-
-The source code and tools are free/open source. Public-repository GitHub Actions are available without using a paid GitHub Actions plan, subject to GitHub's current fair-use and service limits. Voice generation uses a third-party free service and is not guaranteed to be unlimited or permanently available. No paid API key is configured.
-
-## Local render
-
-Install Manim Community Edition and FFmpeg, then run:
-
-```bash
-pip install -r requirements.txt
-python scripts/generate_voice.py
-manim -qm scenes/shm_lesson.py SHMLesson
-```
-
-Keep the generated `media/narration/` files in place while rendering.
+## Accuracy rule
+No fabricated PYQ labels, year/session tags, answer keys or source references. If an official paper cannot be verified, use a clearly labelled original practice question instead.
