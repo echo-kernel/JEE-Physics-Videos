@@ -82,15 +82,15 @@ jobs:
           retention-days: 7
 
       - name: Upload to YouTube only after explicit opt-in
-        if: \${{ inputs.upload_to_youtube == true }}
+        if: ${{ inputs.upload_to_youtube == true }}
         env:
-          YOUTUBE_CLIENT_ID: \${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: \${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: \${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           VIDEO_TITLE: "How Do Solar Panels Work? | Science Explained | CurioMotion Explains"
           VIDEO_DESCRIPTION: "A visual explanation of how photovoltaic cells convert sunlight into electricity, why solar panels produce DC, and how an inverter supplies AC power. #SolarEnergy #ScienceExplained #CurioMotionExplains"
           VIDEO_TAGS: "solar panels,how solar panels work,photovoltaic effect,solar energy,electricity,science explained"
-          VIDEO_PRIVACY: \${{ inputs.privacy }}
+          VIDEO_PRIVACY: ${{ inputs.privacy }}
           THUMBNAIL_TITLE: "HOW SOLAR PANELS WORK"
           THUMBNAIL_SUBTITLE: "SUNLIGHT TO ELECTRICITY"
           THUMBNAIL_FORMULA: "PV CELL • DC • INVERTER • AC"
