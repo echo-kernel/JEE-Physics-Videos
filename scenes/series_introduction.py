@@ -46,22 +46,39 @@ class SeriesIntroduction(Scene):
 
     def opening_hook(self):
         d = self.voice("hook")
+        np.random.seed(23)
+        stars = VGroup(*[
+            Dot(
+                [np.random.uniform(-7, 7), np.random.uniform(-4, 4), 0],
+                radius=np.random.uniform(0.012, 0.035),
+                color=CYAN if i % 5 == 0 else WHITE,
+            )
+            for i in range(95)
+        ])
         grid = self.grid()
-        self.add(grid)
-        question = Text("PHYSICS FEELS IMPOSSIBLE?", font_size=38, weight=BOLD, color=WHITE)
-        question.move_to(UP*1.45)
-        self.play(FadeIn(question, shift=UP*0.35), run_time=0.65)
-        formula = MathTex(r"\vec F = m\vec a", color=GOLD).scale(1.65)
-        formula.move_to(ORIGIN)
-        self.play(Write(formula), run_time=0.9)
-        arrow = Arrow(LEFT*3.0+DOWN*1.15, RIGHT*2.7+DOWN*1.15, color=CYAN, stroke_width=7, buff=0)
-        dot = Dot(LEFT*3.0+DOWN*1.15, radius=0.12, color=GOLD)
-        self.play(GrowArrow(arrow), run_time=0.55)
-        self.play(dot.animate.move_to(RIGHT*2.6+DOWN*1.15), run_time=0.8, rate_func=linear)
+        self.add(stars, grid)
+
+        question = Text("PHYSICS FEELS IMPOSSIBLE?", font_size=39, weight=BOLD, color=WHITE)
+        question.move_to(UP*1.5)
+        self.play(FadeIn(stars, lag_ratio=0.008), run_time=0.75)
+        self.play(Write(question), run_time=0.85)
+
+        orbit_a = Circle(radius=1.35, color=BLUE, stroke_width=3).move_to(ORIGIN)
+        orbit_b = Ellipse(width=4.0, height=1.15, color=CYAN, stroke_width=3).rotate(24*DEGREES)
+        core = Dot(ORIGIN, radius=0.13, color=GOLD)
+        self.play(Create(orbit_a), Create(orbit_b), FadeIn(core, scale=2), run_time=0.9)
+        formula = MathTex(r"\\vec F = m\\vec a", color=GOLD).scale(1.55).move_to(ORIGIN)
+        self.play(Write(formula), run_time=0.75)
+        self.play(Indicate(formula, color=CYAN, scale_factor=1.12), run_time=0.55)
+
+        arrow = Arrow(LEFT*3.0+DOWN*1.25, RIGHT*2.7+DOWN*1.25, color=CYAN, stroke_width=8, buff=0)
+        dot = Dot(LEFT*3.0+DOWN*1.25, radius=0.14, color=GOLD)
+        self.play(GrowArrow(arrow), run_time=0.5)
+        self.play(MoveAlongPath(dot, Line(LEFT*3.0+DOWN*1.25, RIGHT*2.6+DOWN*1.25)), run_time=0.95, rate_func=linear)
         reveal = Text("SEE IT. UNDERSTAND IT. SOLVE IT.", font_size=29, color=CYAN, weight=BOLD).move_to(DOWN*2.25)
-        self.play(FadeIn(reveal, shift=UP*0.2), run_time=0.6)
-        self.hold(d, 3.5)
-        self.wipe(question, formula, arrow, dot, reveal, grid)
+        self.play(FadeIn(reveal, shift=UP*0.2), Flash(dot, color=GOLD, flash_radius=0.5), run_time=0.65)
+        self.hold(d, 5.0)
+        self.wipe(question, formula, arrow, dot, reveal, orbit_a, orbit_b, core, grid, stars)
 
     def brand_reveal(self):
         d = self.voice("brand")
