@@ -31,14 +31,23 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev pkg-config             python3-dev texlive-latex-extra texlive-fonts-recommended dvisvgm
+          sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev pkg-config python3-dev texlive-latex-extra texlive-fonts-recommended dvisvgm
 
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Generate Indian English narration
+      - name: Download offline Piper voices
+        run: |
+          mkdir -p media/voices
+          BASE="https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US"
+          curl -fL "$BASE/ryan/high/en_US-ryan-high.onnx" -o media/voices/en_US-ryan-high.onnx
+          curl -fL "$BASE/ryan/high/en_US-ryan-high.onnx.json" -o media/voices/en_US-ryan-high.onnx.json
+          curl -fL "$BASE/lessac/medium/en_US-lessac-medium.onnx" -o media/voices/en_US-lessac-medium.onnx
+          curl -fL "$BASE/lessac/medium/en_US-lessac-medium.onnx.json" -o media/voices/en_US-lessac-medium.onnx.json
+
+      - name: Generate narration (local Piper first, Edge TTS backup)
         run: python scripts/generate_voice.py
 
       - name: Render SHM lesson
