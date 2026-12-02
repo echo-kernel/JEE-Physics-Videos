@@ -1,15 +1,23 @@
-name: Render JEE lesson 0.1 — Motion Basics
+name: Render and upload JEE lesson 0.1 — Motion Basics
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scenes/motion_basics.py"
+      - "narration_motion_basics.json"
+      - "scripts/generate_voice.py"
+      - "scripts/upload_youtube.py"
+      - "requirements.txt"
 
 permissions:
   contents: read
 
 jobs:
-  render:
+  render-and-upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -29,6 +37,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          pip install google-api-python-client google-auth google-auth-httplib2 google-auth-oauthlib
 
       - name: Download Piper voice models
         run: |
@@ -43,14 +52,15 @@ jobs:
       - name: Render lesson video
         run: manim -qh scenes/motion_basics.py MotionBasicsLesson
 
-      - name: Prepare MP4
+      - name: Prepare MP4 and thumbnail output directory
         run: |
-          mkdir -p output
+          mkdir -p output downloaded-video
           VIDEO=$(find media/videos -type f -name "MotionBasicsLesson.mp4" | head -n 1)
           test -n "$VIDEO"
+          cp "$VIDEO" downloaded-video/JEE-Physics-00-01-Motion-Basics.mp4
           cp "$VIDEO" output/JEE-Physics-00-01-Motion-Basics.mp4
 
-      - name: Upload finished video artifact
+      - name: Save rendered video artifact
         uses: actions/upload-artifact@v4
         with:
           name: JEE-Physics-00-01-Motion-Basics
@@ -58,5 +68,15 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Print review-only notice
-        run: echo "Render complete. No YouTube upload was attempted. Review the MP4 artifact before separately approving publication."
+      - name: Automatically upload finished lesson to YouTube
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          VIDEO_TITLE: "JEE Physics 0.1 | Motion Basics | JEE Main & Advanced | CurioMotion Explains"
+          VIDEO_DESCRIPTION: "Understand motion from the ground up: reference frames, position, distance, displacement, speed, velocity and acceleration. Detailed animated JEE Physics lesson by CurioMotion Explains. Follow @curiomotionexplains."
+          VIDEO_PRIVACY: public
+          THUMBNAIL_TITLE: "MOTION BASICS"
+          THUMBNAIL_SUBTITLE: "JEE MAIN + ADVANCED"
+          THUMBNAIL_FORMULA: "POSITION • VELOCITY • ACCELERATION"
+        run: python scripts/upload_youtube.py
