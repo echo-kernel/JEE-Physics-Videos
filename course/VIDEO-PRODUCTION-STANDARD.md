@@ -1,6 +1,6 @@
-# CurioMotion Explains — Teaching Animation and PYQ Production Standard
+# CurioMotion Explains — Classroom Teaching and 1080p Production Standard
 
-This standard applies to every new JEE Physics teaching video. It is a reusable production contract, not a claim that an unrendered video has already passed quality review.
+This permanent standard applies to every new CurioMotion Explains JEE Physics lesson. Teaching style: classroom-first digital board with a visible teaching cursor, progressive handwriting and explanatory diagrams. Delivery target: 1920×1080 Full HD at 30 FPS. This is a production contract, not a claim that an unrendered video has passed quality review.
 
 ## 1. Teacher-led cursor and live writing
 
@@ -41,7 +41,7 @@ Required teaching behaviour:
 - Do not skip algebra steps in a derivation or jump to a formula without explaining its conditions.
 - Include foundation, JEE Main and (where appropriate) JEE Advanced difficulty.
 - Keep each focused teaching lesson around 10–15 minutes. Split genuinely large topics rather than rushing.
-- Use clean transitions, subtle sound design only when it supports the lesson, consistent typography and premium dark technical visuals.
+- Use a clean digital-classroom layout: dark navy teaching board, high-contrast handwriting, consistent typography, clear section headings and restrained transitions. Prioritize explanation over cinematic effects; do not add decorative 3D scenes unless they directly clarify the physics.
 - Review on a phone-sized frame: no clipping, overlap, unreadable text or equation overflow.
 
 ## 4. Actual JEE Main PYQ sourcing
@@ -83,7 +83,13 @@ After the relevant concept has been taught:
 
 Use Career360 and ALLEN to discover and cross-check questions, then verify with the official NTA paper and final answer key. Do not copy a coaching institute's solution narration or presentation; create an independent explanation.
 
-## 6. Quality gate before upload
+## 6. Full HD export standard
+
+- Render at 1920×1080 (16:9), 30 FPS, H.264 MP4 with AAC audio.
+- Keep equations and labels inside safe margins and readable on a phone.
+- Run an automated `ffprobe` check for 1920×1080 dimensions and 30 FPS before an artifact is accepted.
+
+## 7. Quality gate before upload
 
 A video is not release-ready until:
 - the full narration has been listened to;
@@ -93,4 +99,4 @@ A video is not release-ready until:
 - the complete video has been reviewed for mobile readability and pacing;
 - thumbnail, title, description and playlist have been checked.
 
-Rendering and uploading are separate operations. Rendering only creates a review artifact. Uploading is a separate manual workflow and must use the visibility selected after the user has reviewed and approved that specific video.
+The quality gate must run before any automated upload step. A failed check must stop the workflow. Do not start a render or upload merely because this standard or its workflow files were edited; only a later explicit workflow run or a configured matching automation event may start production.
