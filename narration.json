@@ -1,5 +1,5 @@
 {
-  "voice": "en-IN-PrabhatNeural",
+  "voice": "en-IN-ArjunNeural",
   "sections": {
     "intro": "Hello students. In this lesson, we will understand Simple Harmonic Motion, or SHM, from the basics and then solve JEE-level questions. Keep your notebook ready.",
     "meaning": "A particle performs simple harmonic motion when its acceleration is directly proportional to its displacement from the mean position and is always directed towards that mean position. That is the key condition. The negative sign shows the restoring direction.",
