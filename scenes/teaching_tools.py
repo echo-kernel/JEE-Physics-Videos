@@ -1,7 +1,7 @@
 """Reusable teacher-style animation tools for CurioMotion Explains lessons.
 
 Usage in a lesson scene:
-    from teaching_tools import TeachingToolsMixin
+    from scenes.teaching_tools import TeachingToolsMixin
 
     class GraphLesson(TeachingToolsMixin, Scene):
         def construct(self):
@@ -75,7 +75,7 @@ class TeachingToolsMixin:
         return path
 
     def focus_on(self, mob, color=GOLD, run_time=0.35, buff=0.12):
-        """Temporarily outline the exact expression or diagram being discussed."""
+        """Outline the exact expression or diagram being discussed."""
         frame = SurroundingRectangle(mob, color=color, buff=buff, corner_radius=0.08)
         frame.set_z_index(90)
         self.play(Create(frame), run_time=run_time)
