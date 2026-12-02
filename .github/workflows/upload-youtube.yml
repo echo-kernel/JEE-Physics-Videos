@@ -6,32 +6,28 @@ on:
       run_id:
         description: "GitHub Actions run ID containing the rendered MP4 artifact"
         required: true
-        default: "46928095503"
         type: string
       artifact_name:
         description: "Exact artifact name from the completed render run"
         required: true
-        default: "CurioMotion-Series-Introduction"
         type: string
       title:
         description: "YouTube video title"
         required: true
-        default: "CurioMotion Explains | The Complete JEE Physics Series"
         type: string
       description:
         description: "YouTube video description"
         required: true
-        default: "Welcome to CurioMotion Explains. A step-by-step JEE Main and JEE Advanced Physics course, starting with Kinematics. Follow @curiomotionexplains."
         type: string
       privacy_status:
-        description: "Who can view the uploaded video"
+        description: "Choose visibility only after reviewing the MP4 and approving publication"
         required: true
-        default: public
+        default: private
         type: choice
         options:
-          - public
-          - unlisted
           - private
+          - unlisted
+          - public
 
 permissions:
   contents: read
@@ -62,7 +58,7 @@ jobs:
       - name: Install YouTube upload dependencies
         run: python -m pip install --upgrade google-api-python-client google-auth google-auth-httplib2 google-auth-oauthlib
 
-      - name: Upload to YouTube
+      - name: Upload reviewed video to YouTube
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
