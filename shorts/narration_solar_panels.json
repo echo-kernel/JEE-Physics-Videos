@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "hook": "Have you ever wondered how sunlight becomes the electricity that powers your home? A solar panel converts light into electrical energy.",
+    "sunlight": "Inside a solar panel are photovoltaic cells, usually made from silicon. When sunlight reaches a cell, photons transfer energy to electrons in the material.",
+    "electricity": "The cell has an electric field at a junction. It helps separate electric charges and creates a voltage. When we connect a circuit, electrons flow through the external wire. That is electric current.",
+    "panel": "Many photovoltaic cells are connected together to make a solar module. Modules can be combined into an array to produce more electrical power.",
+    "inverter": "A typical solar panel produces direct current, or DC. An inverter converts this into alternating current, or AC, which most household appliances use.",
+    "home": "The AC electricity can power your home. If your system is grid-connected, extra electricity may be sent to the grid, depending on your setup and local rules.",
+    "outro": "The journey is sunlight, photovoltaic cells, DC electricity, an inverter, and finally usable AC power. That is how solar panels turn sunlight into electricity."
+  }
+}
