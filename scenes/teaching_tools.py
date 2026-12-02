@@ -40,7 +40,10 @@ class TeachingToolsMixin:
 
     def point_at(self, target, point=None, run_time=0.4, offset=RIGHT * 0.22 + DOWN * 0.18):
         """Move the cursor beside a formula, label, graph feature or diagram part."""
-        anchor = point if point is not None else target.get_center()
+        # Accept either a Manim mobject or an explicit point (e.g. NumberLine.n2p()).
+        anchor = point if point is not None else (
+            target.get_center() if hasattr(target, "get_center") else np.asarray(target, dtype=float)
+        )
         if not hasattr(self, "_teaching_cursor"):
             self.show_cursor(anchor + offset)
         else:
