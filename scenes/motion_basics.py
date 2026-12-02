@@ -38,6 +38,8 @@ class MotionBasicsLesson(TeachingToolsMixin, Scene):
         return h
 
     def clear(self, *items):
+        if hasattr(self, "_teaching_cursor"):
+            self.hide_cursor(run_time=0.15)
         live = [x for x in items if x is not None]
         if live:
             self.play(*[FadeOut(x) for x in live], run_time=0.35)
