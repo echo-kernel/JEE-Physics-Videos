@@ -1,0 +1,22 @@
+{
+  "sections": {
+    "intro": "Hello students! Welcome to lesson one of our JEE Physics course. Before we study motion in detail, we must become very clear about four simple words: position, displacement, velocity and acceleration. Do not worry if these words look familiar. We will build each idea from zero, with small examples. Keep your notebook ready. I am Aarav, and Vihaan will help us solve the examples.",
+    "position": "First, position. Position tells us where an object is located compared with a chosen reference point, called the origin. Imagine a straight road. We choose a lamp post as zero. A car five metres to the right has position plus five metres. A person three metres to the left has position minus three metres. The plus and minus signs tell us direction. Position is not simply how far the object has travelled. It tells us where the object is now.",
+    "distance": "Now compare distance and displacement. Distance is the total length of the actual path travelled. It is a scalar, so it has magnitude only. Displacement is the change in position. Final position minus initial position. It is a vector, so direction matters. Suppose you walk four metres to the right and then three metres to the left. Your total distance is four plus three, equal to seven metres. But your final position is one metre to the right of where you started. So your displacement is plus one metre. Distance can never be negative, but displacement can be positive, negative or zero.",
+    "velocity": "Next, velocity. Average velocity is displacement divided by the time taken. Its SI unit is metre per second. In our example, displacement was plus one metre. If the walk took seven seconds, average velocity is plus one by seven metre per second. Average speed is different. It is total distance divided by total time. Here it is seven by seven, or one metre per second. Notice the difference: speed uses distance, while velocity uses displacement. Instantaneous velocity means velocity at one particular instant.",
+    "acceleration": "Acceleration tells us how quickly velocity changes with time. Average acceleration is change in velocity divided by time interval. Its SI unit is metre per second squared. If velocity changes from two metres per second to ten metres per second in four seconds, acceleration is ten minus two, divided by four. That is two metres per second squared. Acceleration can be negative. Negative acceleration does not always mean slowing down; direction and the sign of velocity must also be checked.",
+    "example": "Let's solve a basic JEE-level practice question. A particle starts at position x equals two metres. It moves to x equals eight metres in three seconds, then returns to x equals five metres in the next two seconds. First, total distance is six metres forward plus three metres backward, equal to nine metres. Total displacement is final position five minus initial position two, equal to three metres. Total time is five seconds. Average speed is nine by five, or one point eight metres per second. Average velocity is three by five, or zero point six metres per second. Always calculate distance and displacement separately before finding speed or velocity.",
+    "practice": "Pause the video and try these questions yourself. Question one: a student walks six metres east and then six metres west. Find distance and displacement. Question two: velocity changes from minus four metres per second to plus eight metres per second in three seconds. Find average acceleration. Pause now. For question one, distance is twelve metres and displacement is zero. For question two, change in velocity is eight minus negative four, which is twelve metres per second. Divide by three seconds. Acceleration is plus four metres per second squared. The sign is important.",
+    "recap": "Let's revise. Position tells where the object is. Displacement is final position minus initial position. Distance is total path length. Average speed is distance divided by time. Average velocity is displacement divided by time. Acceleration is change in velocity divided by time. These definitions are the foundation for kinematics, Newton's laws and later the entire mechanics portion of JEE Physics. In the next lesson, we will understand position-time and velocity-time graphs. Great work!"
+  },
+  "section_speakers": {
+    "intro": "Aarav",
+    "position": "Aarav",
+    "distance": "Vihaan",
+    "velocity": "Aarav",
+    "acceleration": "Vihaan",
+    "example": "Vihaan",
+    "practice": "Aarav",
+    "recap": "Aarav"
+  }
+}
