@@ -27,7 +27,7 @@ def synthesize(text, target):
     )
     wav_target.unlink(missing_ok=True)
     if not target.exists() or target.stat().st_size < 1000:
-        raise RuntimeError(f"Piper produced an empty audio file for {speaker}")
+        raise RuntimeError(f"Piper produced an empty audio file: {target}")
     result = subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",
          "-of", "default=noprint_wrappers=1:nokey=1", str(target)],
