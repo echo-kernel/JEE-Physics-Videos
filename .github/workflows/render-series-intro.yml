@@ -1,15 +1,23 @@
-name: Render CurioMotion series introduction
+name: Render and upload CurioMotion series introduction
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scenes/series_introduction.py"
+      - "narration_series_intro.json"
+      - "scripts/generate_voice.py"
+      - "scripts/upload_youtube.py"
+      - "requirements.txt"
 
 permissions:
   contents: read
 
 jobs:
-  render:
+  render-and-upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -29,6 +37,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          pip install google-api-python-client google-auth google-auth-httplib2 google-auth-oauthlib
 
       - name: Download Ryan Piper voice model
         run: |
@@ -43,11 +52,12 @@ jobs:
       - name: Render cinematic introduction
         run: manim -qh scenes/series_introduction.py SeriesIntroduction
 
-      - name: Prepare MP4
+      - name: Prepare MP4 and thumbnail output directory
         run: |
-          mkdir -p output
+          mkdir -p output downloaded-video
           VIDEO=$(find media/videos -type f -name "SeriesIntroduction.mp4" | head -n 1)
           test -n "$VIDEO"
+          cp "$VIDEO" downloaded-video/CurioMotion-Series-Introduction.mp4
           cp "$VIDEO" output/CurioMotion-Series-Introduction.mp4
 
       - name: Save rendered video artifact
@@ -58,5 +68,15 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Print review-only notice
-        run: echo "Render complete. No YouTube upload was attempted. Review the MP4 artifact before separately approving publication."
+      - name: Automatically upload introduction to YouTube
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          VIDEO_TITLE: "CurioMotion Explains | JEE Main & Advanced Physics"
+          VIDEO_DESCRIPTION: "Welcome to CurioMotion Explains. Detailed, visual and concept-focused Physics lessons for JEE Main and JEE Advanced. Follow @curiomotionexplains."
+          VIDEO_PRIVACY: public
+          THUMBNAIL_TITLE: "CURIOMOTION EXPLAINS"
+          THUMBNAIL_SUBTITLE: "JEE MAIN + ADVANCED"
+          THUMBNAIL_FORMULA: "LEARN PHYSICS VISUALLY"
+        run: python scripts/upload_youtube.py
