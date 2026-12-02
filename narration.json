@@ -1,0 +1,13 @@
+{
+  "voice": "en-IN-PrabhatNeural",
+  "sections": {
+    "intro": "Hello students. In this lesson, we will understand Simple Harmonic Motion, or SHM, from the basics and then solve JEE-level questions. Keep your notebook ready.",
+    "meaning": "A particle performs simple harmonic motion when its acceleration is directly proportional to its displacement from the mean position and is always directed towards that mean position. That is the key condition. The negative sign shows the restoring direction.",
+    "equations": "Let the displacement be x equals A cos omega t, for zero initial phase. Velocity is minus A omega sine omega t, and acceleration is minus A omega squared cos omega t. Since x is A cos omega t, acceleration equals minus omega squared x. The maximum speed is A omega, and maximum acceleration is A omega squared.",
+    "spring": "For a horizontal spring, Hooke's law gives restoring force F equals minus k x. Using Newton's second law, m a equals minus k x. Therefore a equals minus k by m into x. Comparing with the SHM condition, omega equals square root of k by m, and the time period is two pi square root of m by k.",
+    "graph": "The displacement-time graph is sinusoidal. At the mean position, displacement is zero and speed is maximum. At either extreme, speed is zero and acceleration magnitude is maximum. Remember this relationship when reading SHM graphs in JEE questions.",
+    "example": "Now solve this JEE Main style question. A block of mass 0.5 kilogram is attached to a spring of force constant 200 newton per metre. Its amplitude is 0.10 metre. Find angular frequency, time period, maximum speed and maximum acceleration. Omega is square root of k by m, which is square root of 200 by 0.5, equal to 20 radians per second. Time period is two pi by 20, equal to pi by 10 seconds, approximately 0.314 seconds. Maximum speed is A omega, equal to 2 metres per second. Maximum acceleration is A omega squared, equal to 40 metres per second squared.",
+    "advanced": "JEE Advanced checkpoint. At a displacement equal to half the amplitude, what is the speed? Use the energy relation, or v squared equals omega squared into A squared minus x squared. Substituting x equals A by 2 gives speed equal to root three by two times A omega. The speed is not half of the maximum speed. This is a common trap.",
+    "recap": "Quick recap. The defining condition is acceleration equals minus omega squared x. For a spring, omega is root k by m and the time period is two pi root m by k. At the centre, speed is maximum. At the extremes, speed is zero. Practise these relations and you will be ready for many SHM questions. All the best."
+  }
+}
