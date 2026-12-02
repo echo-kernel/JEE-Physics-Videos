@@ -8,15 +8,20 @@ on:
         required: true
         default: "46923330874"
         type: string
+      artifact_name:
+        description: "Exact artifact name from the completed render run"
+        required: true
+        default: "CurioMotion-Series-Introduction"
+        type: string
       title:
         description: "YouTube video title"
         required: true
-        default: "JEE Physics | Motion Basics"
+        default: "CurioMotion Explains | The Complete JEE Physics Series"
         type: string
       description:
         description: "YouTube video description"
         required: true
-        default: "JEE Physics lesson: Motion Basics. Educational content for JEE Main and Advanced preparation."
+        default: "Welcome to CurioMotion Explains. A step-by-step JEE Main and JEE Advanced Physics course, starting with Kinematics. Follow @curiomotionexplains."
         type: string
       privacy_status:
         description: "Who can view the uploaded video"
@@ -43,7 +48,7 @@ jobs:
       - name: Download rendered video artifact
         uses: actions/download-artifact@v4
         with:
-          name: JEE-Physics-00-01-Motion-Basics
+          name: ${{ inputs.artifact_name }}
           path: downloaded-video
           run-id: ${{ inputs.run_id }}
           repository: ${{ github.repository }}
