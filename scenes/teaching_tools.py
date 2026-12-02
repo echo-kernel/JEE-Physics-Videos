@@ -5,7 +5,7 @@ Usage in a lesson scene:
 
     class GraphLesson(TeachingToolsMixin, Scene):
         def construct(self):
-            equation = MathTex(r"v = \\frac{dx}{dt}")
+            equation = MathTex(r"v = \frac{dx}{dt}")
             self.write_step(equation)
             self.point_at(equation, equation[0])
             self.hide_cursor()
