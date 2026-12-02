@@ -56,7 +56,7 @@ class SeriesIntroduction(Scene):
             for i in range(95)
         ])
         grid = self.grid()
-        self.add(stars, grid)
+        self.add(grid)
 
         question = Text("PHYSICS FEELS IMPOSSIBLE?", font_size=39, weight=BOLD, color=WHITE)
         question.move_to(UP*1.5)
@@ -67,7 +67,7 @@ class SeriesIntroduction(Scene):
         orbit_b = Ellipse(width=4.0, height=1.15, color=CYAN, stroke_width=3).rotate(24*DEGREES)
         core = Dot(ORIGIN, radius=0.13, color=GOLD)
         self.play(Create(orbit_a), Create(orbit_b), FadeIn(core, scale=2), run_time=0.9)
-        formula = MathTex(r"\\vec F = m\\vec a", color=GOLD).scale(1.55).move_to(ORIGIN)
+        formula = MathTex(r"\vec F = m\vec a", color=GOLD).scale(1.55).move_to(ORIGIN)
         self.play(Write(formula), run_time=0.75)
         self.play(Indicate(formula, color=CYAN, scale_factor=1.12), run_time=0.55)
 
