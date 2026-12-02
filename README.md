@@ -21,3 +21,8 @@ See [the 45-day launch and Kinematics plan](course/LAUNCH-45-DAY-PLAN.md) for th
 
 ## Accuracy rule
 No fabricated PYQ labels, year/session tags, answer keys or source references. If an official paper cannot be verified, use a clearly labelled original practice question instead.
+
+
+## New video production standard
+
+All new lessons follow [the cursor-led teaching and PYQ production standard](course/VIDEO-PRODUCTION-STANDARD.md): moving teaching cursor, progressive equation writing, concept-specific diagrams and graphs, and verified JEE Main PYQs. Rendering creates a review artifact only; YouTube upload is a separate manual step.
