@@ -54,6 +54,9 @@ jobs:
           curl -fL "$BASE/ryan/high/en_US-ryan-high.onnx" -o media/voices/en_US-ryan-high.onnx
           curl -fL "$BASE/ryan/high/en_US-ryan-high.onnx.json" -o media/voices/en_US-ryan-high.onnx.json
 
+      - name: Check Python scene syntax
+        run: python -m py_compile shorts/solar_panel_story_short.py
+
       - name: Generate narration
         run: python scripts/generate_voice.py shorts/narration_solar_panels.json
 
@@ -77,8 +80,8 @@ jobs:
       - name: Save rendered Short artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CurioMotion-Science-Short-Solar-Panels
-          path: output/CurioMotion-Science-Short-Solar-Panels.mp4
+          name: CurioMotion-Illustrated-Science-Short-Solar-Panels
+          path: output/CurioMotion-Illustrated-Science-Short-Solar-Panels.mp4
           retention-days: 7
 
       - name: Upload to YouTube only after explicit opt-in
