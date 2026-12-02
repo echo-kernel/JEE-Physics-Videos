@@ -9,5 +9,31 @@
     "example": "Now solve this JEE Main style question. A block of mass 0.5 kilogram is attached to a spring of force constant 200 newton per metre. Its amplitude is 0.10 metre. Find angular frequency, time period, maximum speed and maximum acceleration. Omega is square root of k by m, which is square root of 200 by 0.5, equal to 20 radians per second. Time period is two pi by 20, equal to pi by 10 seconds, approximately 0.314 seconds. Maximum speed is A omega, equal to 2 metres per second. Maximum acceleration is A omega squared, equal to 40 metres per second squared.",
     "advanced": "JEE Advanced checkpoint. At a displacement equal to half the amplitude, what is the speed? Use the energy relation, or v squared equals omega squared into A squared minus x squared. Substituting x equals A by 2 gives speed equal to root three by two times A omega. The speed is not half of the maximum speed. This is a common trap.",
     "recap": "Quick recap. The defining condition is acceleration equals minus omega squared x. For a spring, omega is root k by m and the time period is two pi root m by k. At the centre, speed is maximum. At the extremes, speed is zero. Practise these relations and you will be ready for many SHM questions. All the best."
+  },
+  "voice_profiles": {
+    "Aarav": {
+      "voice": "en-IN-ArjunNeural",
+      "fallbacks": [
+        "en-IN-KunalNeural",
+        "en-IN-RehaanNeural"
+      ]
+    },
+    "Vihaan": {
+      "voice": "en-IN-RehaanNeural",
+      "fallbacks": [
+        "en-IN-KunalNeural",
+        "en-IN-ArjunNeural"
+      ]
+    }
+  },
+  "section_speakers": {
+    "intro": "Aarav",
+    "meaning": "Aarav",
+    "equations": "Vihaan",
+    "spring": "Vihaan",
+    "graph": "Aarav",
+    "example": "Vihaan",
+    "advanced": "Vihaan",
+    "recap": "Aarav"
   }
 }
