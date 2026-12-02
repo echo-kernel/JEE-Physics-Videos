@@ -151,7 +151,7 @@ class MotionBasicsLesson(Scene):
         move = Arrow(p0, p4, buff=0.12, color=CYAN, stroke_width=6)
         back = Arrow(p4, p1, buff=0.12, color=GOLD, stroke_width=6)
         net = Arrow(p0 + DOWN * 0.8, p1 + DOWN * 0.8, buff=0.05, color=PURPLE, stroke_width=7)
-        formula = MathTex(r"\\Delta x=x_f-x_i=+1-0=+1\\,m", color=PURPLE).scale(1.0).to_edge(DOWN, buff=0.35)
+        formula = MathTex(r"\Delta x=x_f-x_i=+1-0=+1\,m", color=PURPLE).scale(1.0).to_edge(DOWN, buff=0.35)
         self.play(Create(axis), FadeIn(dots), run_time=0.75)
         self.play(GrowArrow(move), GrowArrow(back), run_time=0.9)
         self.play(GrowArrow(net), Write(formula), run_time=0.75)
@@ -161,10 +161,10 @@ class MotionBasicsLesson(Scene):
     def speed(self):
         d = self.voice("speed")
         h = self.heading("4. AVERAGE SPEED", "Scalar: total distance divided by total time")
-        eq = MathTex(r"\\text{Average speed}=\\frac{\\text{Total distance}}{\\text{Total time}}",
+        eq = MathTex(r"\text{Average speed}=\frac{\text{Total distance}}{\text{Total time}}",
                      color=CYAN).scale(1.1).move_to(UP * 0.65)
-        example = MathTex(r"\\frac{100\\,m}{20\\,s}=5\\,m/s", color=GOLD).scale(1.25).next_to(eq, DOWN, buff=0.6)
-        conversion = MathTex(r"1\\,km/h=\\frac{5}{18}\\,m/s", color=WHITE).scale(1.0).next_to(example, DOWN, buff=0.55)
+        example = MathTex(r"\frac{100\,m}{20\,s}=5\,m/s", color=GOLD).scale(1.25).next_to(eq, DOWN, buff=0.6)
+        conversion = MathTex(r"1\,km/h=\frac{5}{18}\,m/s", color=WHITE).scale(1.0).next_to(example, DOWN, buff=0.55)
         scalar = Text("No direction sign is attached to speed.", font_size=22, color=MUTED).to_edge(DOWN)
         self.play(Write(eq), run_time=1.0)
         self.play(Write(example), run_time=0.75)
@@ -175,10 +175,10 @@ class MotionBasicsLesson(Scene):
     def velocity(self):
         d = self.voice("velocity")
         h = self.heading("5. AVERAGE VELOCITY", "Vector: displacement divided by time")
-        eq = MathTex(r"v_{avg}=\\frac{\\Delta x}{\\Delta t}", color=CYAN).scale(1.4).move_to(UP * 0.85)
+        eq = MathTex(r"v_{avg}=\frac{\Delta x}{\Delta t}", color=CYAN).scale(1.4).move_to(UP * 0.85)
         rows = VGroup(
-            MathTex(r"\\text{Average speed}=\\frac{7}{7}=1\\,m/s", color=GOLD),
-            MathTex(r"\\text{Average velocity}=\\frac{+1}{7}=+0.143\\,m/s", color=CYAN),
+            MathTex(r"\text{Average speed}=\frac{7}{7}=1\,m/s", color=GOLD),
+            MathTex(r"\text{Average velocity}=\frac{+1}{7}=+0.143\,m/s", color=CYAN),
             Text("Same journey. Different quantities.", font_size=23, color=WHITE)
         ).arrange(DOWN, buff=0.42).scale(0.9).next_to(eq, DOWN, buff=0.55)
         self.play(Write(eq), run_time=0.8)
@@ -198,8 +198,8 @@ class MotionBasicsLesson(Scene):
                                               secant_line_color=GOLD, secant_line_length=4)
         dot = Dot(point, color=GOLD, radius=0.1)
         formulas = VGroup(
-            MathTex(r"v=\\lim_{\\Delta t\\to0}\\frac{\\Delta x}{\\Delta t}", color=WHITE),
-            MathTex(r"v=\\frac{dx}{dt}", color=GOLD)
+            MathTex(r"v=\lim_{\Delta t\to0}\frac{\Delta x}{\Delta t}", color=WHITE),
+            MathTex(r"v=\frac{dx}{dt}", color=GOLD)
         ).arrange(DOWN, buff=0.25).scale(0.9).to_edge(DOWN, buff=0.25)
         self.play(Create(axes), Create(curve), run_time=1.0)
         self.play(FadeIn(dot), Create(tangent), run_time=0.65)
@@ -210,14 +210,14 @@ class MotionBasicsLesson(Scene):
     def acceleration(self):
         d = self.voice("acceleration")
         h = self.heading("7. ACCELERATION", "Rate of change of velocity")
-        equation = MathTex(r"a_{avg}=\\frac{v-u}{\\Delta t}", color=CYAN).scale(1.35).move_to(UP * 1.0)
+        equation = MathTex(r"a_{avg}=\frac{v-u}{\Delta t}", color=CYAN).scale(1.35).move_to(UP * 1.0)
         values = VGroup(
-            MathTex(r"u=2\\,m/s", color=WHITE),
-            MathTex(r"v=10\\,m/s", color=WHITE),
-            MathTex(r"\\Delta t=4\\,s", color=WHITE)
+            MathTex(r"u=2\,m/s", color=WHITE),
+            MathTex(r"v=10\,m/s", color=WHITE),
+            MathTex(r"\Delta t=4\,s", color=WHITE)
         ).arrange(RIGHT, buff=0.75).next_to(equation, DOWN, buff=0.55)
-        result = MathTex(r"a=\\frac{10-2}{4}=2\\,m/s^2", color=GOLD).scale(1.2).next_to(values, DOWN, buff=0.65)
-        instant = MathTex(r"a=\\frac{dv}{dt}=\\frac{d^2x}{dt^2}", color=CYAN).scale(0.95).to_edge(DOWN, buff=0.35)
+        result = MathTex(r"a=\frac{10-2}{4}=2\,m/s^2", color=GOLD).scale(1.2).next_to(values, DOWN, buff=0.65)
+        instant = MathTex(r"a=\frac{dv}{dt}=\frac{d^2x}{dt^2}", color=CYAN).scale(0.95).to_edge(DOWN, buff=0.35)
         self.play(Write(equation), run_time=0.85)
         self.play(FadeIn(values), Write(result), run_time=1.0)
         self.play(Write(instant), run_time=0.65)
@@ -263,11 +263,11 @@ class MotionBasicsLesson(Scene):
         forward = Arrow(p2, p8, buff=0.12, color=CYAN)
         backward = Arrow(p8, p5, buff=0.12, color=GOLD)
         answers = VGroup(
-            MathTex(r"Distance=6+3=9\\,m", color=CYAN),
-            MathTex(r"Displacement=5-2=+3\\,m", color=PURPLE),
-            MathTex(r"Time=3+2=5\\,s", color=WHITE),
-            MathTex(r"Average speed=9/5=1.8\\,m/s", color=GOLD),
-            MathTex(r"Average velocity=+3/5=+0.6\\,m/s", color=CYAN)
+            MathTex(r"Distance=6+3=9\,m", color=CYAN),
+            MathTex(r"Displacement=5-2=+3\,m", color=PURPLE),
+            MathTex(r"Time=3+2=5\,s", color=WHITE),
+            MathTex(r"Average speed=9/5=1.8\,m/s", color=GOLD),
+            MathTex(r"Average velocity=+3/5=+0.6\,m/s", color=CYAN)
         ).arrange(DOWN, buff=0.19).scale(0.72).to_edge(DOWN, buff=0.12)
         self.play(Create(path), FadeIn(dots), FadeIn(labels), run_time=0.8)
         self.play(GrowArrow(forward), GrowArrow(backward), run_time=0.7)
@@ -284,9 +284,9 @@ class MotionBasicsLesson(Scene):
             Text("Q3  Travel 60 m in 10 s, then 40 m in 10 s. Find average speed.", font_size=21, color=WHITE)
         ).arrange(DOWN, buff=0.5).move_to(UP * 0.65)
         answers = VGroup(
-            MathTex(r"Q1:\\; distance=12\\,m,\\quad displacement=0", color=GOLD),
-            MathTex(r"Q2:\\; a=\\frac{8-(-4)}{3}=+4\\,m/s^2", color=CYAN),
-            MathTex(r"Q3:\\; speed=\\frac{60+40}{20}=5\\,m/s", color=PURPLE)
+            MathTex(r"Q1:\; distance=12\,m,\quad displacement=0", color=GOLD),
+            MathTex(r"Q2:\; a=\frac{8-(-4)}{3}=+4\,m/s^2", color=CYAN),
+            MathTex(r"Q3:\; speed=\frac{60+40}{20}=5\,m/s", color=PURPLE)
         ).arrange(DOWN, buff=0.32).scale(0.76).to_edge(DOWN, buff=0.3)
         self.play(LaggedStart(*[FadeIn(x) for x in questions], lag_ratio=0.18), run_time=1.2)
         self.wait(min(2.0, max(0.5, d * 0.18)))
@@ -298,10 +298,10 @@ class MotionBasicsLesson(Scene):
         d = self.voice("recap")
         title = Text("LESSON 0.1 — QUICK REVISION", font_size=34, color=CYAN, weight=BOLD).to_edge(UP)
         formulas = VGroup(
-            MathTex(r"\\Delta x=x_f-x_i", color=GOLD),
-            MathTex(r"Speed_{avg}=\\frac{distance}{time}", color=WHITE),
-            MathTex(r"Velocity_{avg}=\\frac{\\Delta x}{\\Delta t}", color=CYAN),
-            MathTex(r"a_{avg}=\\frac{\\Delta v}{\\Delta t}", color=PURPLE)
+            MathTex(r"\Delta x=x_f-x_i", color=GOLD),
+            MathTex(r"Speed_{avg}=\frac{distance}{time}", color=WHITE),
+            MathTex(r"Velocity_{avg}=\frac{\Delta x}{\Delta t}", color=CYAN),
+            MathTex(r"a_{avg}=\frac{\Delta v}{\Delta t}", color=PURPLE)
         ).arrange(DOWN, buff=0.35).scale(0.9).move_to(ORIGIN)
         footer = Text("NEXT: POSITION–TIME AND VELOCITY–TIME GRAPHS",
                       font_size=20, color=GOLD, weight=BOLD).to_edge(DOWN, buff=0.3)
