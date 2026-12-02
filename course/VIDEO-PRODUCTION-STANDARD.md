@@ -11,7 +11,7 @@ from scenes.teaching_tools import TeachingToolsMixin
 
 class NewLesson(TeachingToolsMixin, Scene):
     def construct(self):
-        formula = MathTex(r"v = \\frac{dx}{dt}")
+        formula = MathTex(r"v = \frac{dx}{dt}")
         self.write_step(formula, run_time=1.5)
         self.point_at(formula)
         self.hide_cursor()
