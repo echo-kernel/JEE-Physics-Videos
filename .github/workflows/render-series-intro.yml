@@ -2,14 +2,6 @@ name: Render CurioMotion series introduction
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "scenes/series_introduction.py"
-      - "narration_series_intro.json"
-      - "scripts/**"
-      - "requirements.txt"
-      - ".github/workflows/render-series-intro.yml"
 
 permissions:
   contents: read
