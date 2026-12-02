@@ -7,9 +7,7 @@ on:
     paths:
       - "scenes/motion_basics.py"
       - "scripts/**"
-      - "narration_motion_basics.json"
       - "requirements.txt"
-      - ".github/workflows/render-shm.yml"
 
 permissions:
   contents: read
