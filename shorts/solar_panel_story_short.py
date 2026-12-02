@@ -93,11 +93,11 @@ class SolarPanelStoryShort(Scene):
             Line(RIGHT*0.35+UP*0.72, RIGHT*0.05+DOWN*0.45, color="#B7B4AA", stroke_width=3)
         ) if teacher else VGroup()
         arm = Line(RIGHT*0.42+UP*0.42, RIGHT*1.05+UP*0.85,
-                   color=skin, stroke_width=15, cap_style=CapStyle.ROUND)
+                   color=skin, stroke_width=15)
         hand = Circle(radius=0.13, fill_color=skin, fill_opacity=1,
                       stroke_color=self.INK, stroke_width=2).move_to(arm.get_end())
         other_arm = Line(LEFT*0.42+UP*0.4, LEFT*0.82+DOWN*0.55,
-                         color=skin, stroke_width=14, cap_style=CapStyle.ROUND)
+                         color=skin, stroke_width=14)
         legs = VGroup(
             Line(LEFT*0.28+DOWN*0.85, LEFT*0.35+DOWN*1.75, color="#34475B", stroke_width=17),
             Line(RIGHT*0.28+DOWN*0.85, RIGHT*0.35+DOWN*1.75, color="#34475B", stroke_width=17)
