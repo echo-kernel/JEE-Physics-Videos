@@ -41,3 +41,16 @@ The formant table is only an initial approximation. It must be calibrated with r
 - [ ] Listening evaluation and integration with CurioMotion scene timing.
 
 Keep Piper available as the production fallback until this engine passes quality tests.
+
+## Hindi text front end
+
+The next milestone adds an initial Devanagari-to-IPA mapping and orthographic akshara grouping. Inspect a text sample without generating audio:
+
+```python
+from engine.voice import analyze_hindi_text
+analysis = analyze_hindi_text("नमस्ते")
+print(analysis.aksharas)
+print(analysis.phonemes)
+```
+
+This is a deliberately conservative baseline. It leaves inherent schwa visible and does not yet perform schwa deletion, full consonant allophones, loanword handling or natural prosody. It is not yet connected to a complete sentence audio renderer.
