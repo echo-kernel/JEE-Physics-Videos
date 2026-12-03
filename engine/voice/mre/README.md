@@ -1,57 +1,47 @@
-# MRE experimental prototype
+# CurioMotion Hindi Voice Research — MRE v0.2
 
-MRE v0.1 is a separate experimental audio generator based on a coupled
-reaction-medium simulation. It is deliberately isolated from the existing
-phoneme-based voice renderer.
+This repository branch contains an experimental Hindi text frontend and
+articulatory gesture planner. **It does not yet generate speech audio.**
 
-## What it currently does
+## Current pipeline
 
-- Evolves a one-dimensional array of coupled nonlinear reaction cells.
-- Drives the first cell using three abstract timing controls: activation,
-  persistence, and release.
-- Reads the evolving medium through one fixed spatial projection.
-- Produces a deterministic mono signal and can write it as a WAV file.
-- Uses no recordings, phoneme waveforms, pretrained TTS, formant tables, or
-  explicit vocal-tract simulation in this experimental path.
+1. `orthography.py`: segments Devanagari into written aksharas and preserves
+   conjuncts, vowel signs, modifiers, spaces, and punctuation.
+2. `gestures.py`: creates coarse articulatory control targets for consonants
+   and vowels and samples smooth time trajectories.
+3. `dynamics.py` and `renderer.py`: a separate reaction-medium sound experiment.
+   Its output is not speech and is not used as if it were Hindi narration.
 
-## What it does not do
-
-- It does not understand Hindi or convert meaning into speech.
-- It does not currently produce a verified /maː/ syllable.
-- It does not have a Hindi grammar, prosody model, speaker identity, or
-  intelligibility guarantee.
-- It is not a professional voice engine.
-- Its use of coupled nonlinear dynamics is not itself a novelty claim; related
-  dynamical and reaction-diffusion systems are established research areas.
-
-## Run locally
-
-From the repository root:
+## Try the gesture planner
 
 ```python
-from engine.voice.mre import write_reaction_wav
+from engine.voice.mre import plan_hindi_gestures, sample_gesture_plan
 
-write_reaction_wav("mre_experiment.wav")
+plan = plan_hindi_gestures("नमस्ते भारत")
+frames = sample_gesture_plan(plan, sample_rate=200)
+print("duration:", plan.duration)
+print("frames:", len(frames))
+print("first control state:", frames[0].state)
 ```
 
-The generated WAV is a research signal. Do not use it as narration or claim it
-is Hindi speech.
+Each frame contains seven abstract controls: jaw opening, tongue height,
+tongue frontness, lip rounding, lip aperture, velum opening, and glottal
+voicing. Values are normalised from 0 to 1.
 
-## Validation
-
-Run:
+## Tests
 
 ```bash
+python -m unittest tests.test_mre_hindi_orthography tests.test_mre_hindi_gestures -v
 python -m unittest tests.test_mre_reaction_engine -v
 ```
 
-The tests check determinism, finite bounded output, parameter sensitivity,
-input validation, and WAV formatting. They do not test speech recognition,
-naturalness, novelty, or patentability.
+## Limitations
 
-## Next complete research gate
+The mappings are coarse assumptions, not measured human anatomy. There is no
+validated airflow solver, vocal-fold source, acoustic radiation model, speaker
+identity, prosody model, or text-to-audio renderer yet. Gesture-based and
+articulatory synthesis have prior art; no novelty or patentability claim is made.
 
-A blinded listening experiment must establish whether any output carries
-repeatable linguistic identity. If it does not, this mechanism is a sound
-experiment, not a speech-generation breakthrough, and must not be promoted as
-one.
+**Success criterion:** blinded Hindi listeners must correctly identify generated
+words and complete sentences, and judge naturalness separately. Until then,
+this is a research prototype, not a working Hindi voice.
