@@ -1,0 +1,32 @@
+name: Hindi voice research tests
+
+on:
+  push:
+    branches:
+      - speech-law-discovery-research
+    paths:
+      - "engine/voice/mre/**"
+      - "tests/test_mre_hindi_*.py"
+      - ".github/workflows/voice-research-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out research branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run Hindi frontend, gesture, and acoustic tests
+        run: |
+          python -m unittest \
+            tests.test_mre_hindi_orthography \
+            tests.test_mre_hindi_gestures \
+            tests.test_mre_hindi_acoustics -v
