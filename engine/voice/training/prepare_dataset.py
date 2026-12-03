@@ -66,7 +66,7 @@ def main() -> int:
                 print(f"SKIP line {line_no}: invalid filename or empty transcript"); continue
             if filename in seen_names:
                 print(f"SKIP line {line_no}: duplicate filename {filename}"); continue
-            normalized = re.sub(r"\\s+", " ", transcript).strip()
+            normalized = re.sub(r"\s+", " ", transcript).strip()
             key = normalized.casefold()
             if key in seen_text:
                 print(f"SKIP line {line_no}: duplicate transcript"); continue
