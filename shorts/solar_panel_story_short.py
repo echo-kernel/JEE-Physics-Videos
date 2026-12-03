@@ -26,8 +26,11 @@ class SolarPanelStoryShort(Scene):
     GREEN = "#5E9D72"
 
     def label(self, value, size=25, color=None):
-        return Text(value, font_size=size, color=color or self.INK,
-                    weight=BOLD, font="DejaVu Sans")
+        txt = Text(value, font_size=size, color=color or self.INK,
+                   weight=BOLD, font="DejaVu Sans")
+        # Keep every title inside the 1080x1920 safe area.
+        txt.scale_to_fit_width(5.35)
+        return txt
 
     def caption(self, value):
         panel = RoundedRectangle(width=5.35, height=0.82, corner_radius=0.14,

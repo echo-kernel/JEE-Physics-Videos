@@ -47,17 +47,17 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt google-api-python-client google-auth google-auth-httplib2 google-auth-oauthlib
 
-      - name: Download free offline Piper Ryan voice
+      - name: Download free offline Piper Hindi Rohan voice
         run: |
           mkdir -p media/voices
-          BASE="https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US"
-          curl -fL "$BASE/ryan/high/en_US-ryan-high.onnx" -o media/voices/en_US-ryan-high.onnx
-          curl -fL "$BASE/ryan/high/en_US-ryan-high.onnx.json" -o media/voices/en_US-ryan-high.onnx.json
+          BASE="https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/rohan/medium"
+          curl -fL "$BASE/hi_IN-rohan-medium.onnx" -o media/voices/hi_IN-rohan-medium.onnx
+          curl -fL "$BASE/hi_IN-rohan-medium.onnx.json" -o media/voices/hi_IN-rohan-medium.onnx.json
 
       - name: Check Python scene syntax
-        run: python -m py_compile shorts/solar_panel_story_short.py
+        run: python -m py_compile shorts/solar_panel_story_short.py scripts/generate_voice.py
 
-      - name: Generate narration
+      - name: Generate Hindi narration
         run: python scripts/generate_voice.py shorts/narration_solar_panels.json
 
       - name: Render vertical 1080p Short
@@ -74,14 +74,14 @@ jobs:
           test "$HEIGHT" = "1920"
           test "$FPS" = "30/1"
           mkdir -p output downloaded-video
-          cp "$VIDEO" output/CurioMotion-Illustrated-Science-Short-Solar-Panels.mp4
-          cp "$VIDEO" downloaded-video/CurioMotion-Illustrated-Science-Short-Solar-Panels.mp4
+          cp "$VIDEO" output/CurioMotion-Illustrated-Science-Short-Solar-Panels-Hindi.mp4
+          cp "$VIDEO" downloaded-video/CurioMotion-Illustrated-Science-Short-Solar-Panels-Hindi.mp4
 
       - name: Save rendered Short artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CurioMotion-Illustrated-Science-Short-Solar-Panels
-          path: output/CurioMotion-Illustrated-Science-Short-Solar-Panels.mp4
+          name: CurioMotion-Illustrated-Science-Short-Solar-Panels-Hindi
+          path: output/CurioMotion-Illustrated-Science-Short-Solar-Panels-Hindi.mp4
           retention-days: 7
 
       - name: Upload to YouTube only after explicit opt-in
@@ -91,8 +91,8 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           VIDEO_TITLE: "How Do Solar Panels Work? | Science Explained | CurioMotion Explains"
-          VIDEO_DESCRIPTION: "A visual explanation of how photovoltaic cells convert sunlight into electricity, why solar panels produce DC, and how an inverter supplies AC power. #SolarEnergy #ScienceExplained #CurioMotionExplains"
-          VIDEO_TAGS: "solar panels,how solar panels work,photovoltaic effect,solar energy,electricity,science explained"
+          VIDEO_DESCRIPTION: "A visual explanation in Hindi of how photovoltaic cells convert sunlight into electricity, why solar panels produce DC, and how an inverter supplies AC power. #SolarEnergy #ScienceExplained #CurioMotionExplains"
+          VIDEO_TAGS: "solar panels,how solar panels work,photovoltaic effect,solar energy,electricity,science explained,Hindi science"
           VIDEO_PRIVACY: ${{ inputs.privacy }}
           THUMBNAIL_TITLE: "HOW SOLAR PANELS WORK"
           THUMBNAIL_SUBTITLE: "SUNLIGHT TO ELECTRICITY"

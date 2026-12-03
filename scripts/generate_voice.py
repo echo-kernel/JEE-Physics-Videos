@@ -12,13 +12,14 @@ if not DATA_FILE.is_absolute():
     DATA_FILE = ROOT / DATA_FILE
 DATA = json.loads(DATA_FILE.read_text(encoding="utf-8"))
 
-PIPER_MODEL = VOICE_DIR / "en_US-ryan-high.onnx"
+# Free, offline Hindi male voice from the official Piper voice collection.
+PIPER_MODEL = VOICE_DIR / "hi_IN-rohan-medium.onnx"
+VOICE_NAME = "Piper/hi_IN-rohan-medium"
 
 def synthesize(text, target):
-    model = PIPER_MODEL
     wav_target = target.with_suffix(".wav")
     subprocess.run(
-        [sys.executable, "-m", "piper", "-m", str(model), "-f", str(wav_target), "--", text],
+        [sys.executable, "-m", "piper", "-m", str(PIPER_MODEL), "-f", str(wav_target), "--", text],
         check=True, capture_output=True, text=True,
     )
     subprocess.run(
@@ -36,15 +37,17 @@ def synthesize(text, target):
     return float(result.stdout.strip())
 
 def main():
+    if not PIPER_MODEL.exists():
+        raise FileNotFoundError(f"Missing Piper voice model: {PIPER_MODEL}")
     durations, used_voices = {}, {}
     for key, narration in DATA["sections"].items():
         target = OUT / f"{key}.mp3"
-        print(f"Generating offline Piper narration: {key} (Ryan — one consistent course voice)")
+        print(f"Generating offline Hindi Piper narration: {key} (Rohan)")
         durations[key] = synthesize(narration, target)
-        used_voices[key] = "Piper/en_US-ryan-high"
+        used_voices[key] = VOICE_NAME
     (OUT / "durations.json").write_text(json.dumps(durations, indent=2), encoding="utf-8")
     (OUT / "used_voices.json").write_text(json.dumps(used_voices, indent=2), encoding="utf-8")
-    print("Offline narration ready:", durations)
+    print("Offline Hindi narration ready:", durations)
 
 if __name__ == "__main__":
     main()
