@@ -2,7 +2,6 @@ import unittest
 
 from engine.voice.discovery import (
     Edge,
-    Node,
     Operator,
     Program,
     StructuralConstraints,
@@ -57,11 +56,11 @@ class VoiceDiscoverySimulatorTests(unittest.TestCase):
 
     def test_counterfactual_step_logs_every_candidate(self):
         program = minimal_program()
-        constraints = StructuralConstraints(min_nodes=5)
+        constraints = StructuralConstraints(required_operators=(Operator.DELAY,))
         chosen, records = counterfactual_step(program, constraints)
         self.assertEqual(len(records), len(enumerate_edits(program)))
-        self.assertEqual(structural_score(chosen, constraints), 1)
-        self.assertFalse(any(record.accepted for record in records))
+        self.assertEqual(structural_score(chosen, constraints), 0)
+        self.assertEqual(sum(record.accepted for record in records), 1)
 
     def test_parameter_edits_stay_in_bounds(self):
         for _, candidate in enumerate_edits(minimal_program()):
