@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .program import Edit, Program, enumerate_edits
+from .program import Edit, Operator, Program, enumerate_edits
 
 
 @dataclass(frozen=True)
@@ -12,6 +12,7 @@ class StructuralConstraints:
     max_nodes: int = 12
     max_edges: int = 16
     max_parameters: int = 24
+    required_operators: tuple[Operator, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -29,7 +30,11 @@ def structural_score(program: Program, constraints: StructuralConstraints = Stru
     node_count = len(program.nodes)
     edge_count = len(program.edges)
     parameter_count = sum(len(node.parameters) for node in program.nodes)
+    present = {node.operator for node in program.nodes}
+    missing_operators = len(set(constraints.required_operators) - present)
     return (
+        missing_operators
+
         max(0, constraints.min_nodes - node_count)
         + max(0, node_count - constraints.max_nodes)
         + max(0, edge_count - constraints.max_edges)
