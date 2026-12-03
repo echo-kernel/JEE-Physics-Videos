@@ -1,54 +1,53 @@
-# CurioMotion Voice Engine v0.2 — first implementation milestone
+# CurioMotion Voice Engine v0.2 — implementation status
 
 ## Goal
 
-Build a Hindi-first speech research engine that can eventually generate connected
-sentences with a consistent original male voice. The current MRE reaction signal
-is not speech and is not being relabelled as speech.
+Develop a Hindi-first research engine that can eventually generate connected
+sentences with a consistent original male voice. The existing MRE reaction
+signal is not speech and is not treated as speech.
 
-## Architecture under investigation
+## Implemented
 
-1. **Text structure:** segment Devanagari into written aksharas while preserving
-   conjunct clusters, vowel signs, modifiers, word boundaries, and punctuation.
-2. **Gesture planning:** convert the written units and context into overlapping,
-   time-varying articulatory gestures. This is a research layer; it must not
-   become a lookup table of prerecorded letter sounds.
-3. **Continuous vocal dynamics:** evolve coupled articulator and airflow states
-   over time rather than concatenating isolated audio clips.
-4. **Acoustic radiation:** derive the sound from the evolving physical state.
-5. **Feedback and evaluation:** compare listener judgements and speech-recognition
-   results against non-speech controls. Naturalness and word identity are separate
-   pass criteria.
+1. **Orthographic frontend:** `orthography.py` segments Devanagari into
+   aksharas, preserves consonant clusters, matras, modifiers, spaces, and signs.
+2. **Gesture planner:** `gestures.py` maps broad consonant place/manner and
+   vowel categories to seven normalised control dimensions.
+3. **Trajectory sampler:** produces smoothstep-interpolated time samples with
+   small overlaps between adjacent gestures.
+4. **Tests:** dedicated tests cover orthography and gesture-plan construction,
+   conjunct handling, bounded samples, and invalid inputs.
 
-This is an experimental architecture, not a claim of scientific novelty. Gesture-
-based and physical speech synthesis have prior art. Any claimed contribution
-must be demonstrated against those methods and simpler baselines.
+## Control dimensions
 
-## Implemented in this milestone
+- jaw opening
+- tongue height
+- tongue frontness
+- lip rounding
+- lip aperture
+- velum opening
+- glottal voicing
 
-- `orthography.py` segments Devanagari into orthographic units.
-- Written conjuncts such as `प्र` and `क्या` remain intact as consonant clusters.
-- Vowel signs and independent vowels are represented as structured values.
-- Spaces and punctuation are retained for later prosody planning.
-- Unit tests cover vowels, matras, conjuncts, spaces, and punctuation.
+These are coarse abstract controls, not measured anatomical coordinates.
 
-## Explicitly not implemented yet
+## Not implemented
 
-- No articulatory gesture planner.
-- No vocal-tract or airflow simulator.
-- No audio rendering from Hindi text.
-- No trained speaker identity, emotion, or natural prosody.
-- No proof that the proposed architecture is novel or will sound human.
+- A validated articulatory or airflow physics solver.
+- Vocal-fold excitation / voice source model.
+- Acoustic radiation or a vocal-tract waveguide.
+- Hindi stress, tone, sentence prosody, speaker identity, or emotion.
+- Audio rendering from Hindi text.
+- Human listening results or speech-recognition results.
 
-## Validation gates
+## Scientific honesty
 
-1. Orthographic segmentation tests pass.
-2. Gesture plans are context-sensitive and continuous across akshara boundaries.
-3. Generated audio contains recognisable Hindi words for listeners who did not
-   design the system.
-4. Complete sentences remain intelligible and sound natural.
-5. Compare against established articulatory synthesis baselines; stop or revise
-   if the new approach offers no measurable benefit.
+Gesture-based and articulatory speech synthesis have established prior art.
+The current rule mappings are a prototype and are not claimed as novel,
+physiologically accurate, or patentable. A useful new contribution would need
+to outperform an established articulatory baseline under controlled tests.
 
-No datasets are downloaded, no training is started, no workflow is dispatched,
-and no branch is merged or published as a release by this milestone.
+## Next engineering gate
+
+Validate gesture targets with Hindi phonetic references and native speakers.
+Then implement and separately evaluate an acoustic model. Do not call the
+system a voice engine capable of speech until blinded listeners reliably
+identify intended Hindi words and sentences.
