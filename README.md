@@ -8,13 +8,13 @@ A free, GitHub-powered video course for JEE Main and JEE Advanced. The first pub
 - Difficult ideas are explained in simple language without skipping the mathematics.
 - Actual PYQs are included only after checking the original paper and answer key. Each is tagged with exam, year, session and question reference. Original practice questions are never labelled PYQs.
 - Equations and diagrams are revealed in sync with narration, not dumped onto one static page.
-- One consistent offline Piper Ryan voice is used throughout.
+- One consistent synthetic male Hindi voice (realistic, energetic) is used throughout. See [voice/VOICE-PERSONA.md](voice/VOICE-PERSONA.md) and [voice/README.md](voice/README.md).
 - Lesson endings promote **@curiomotionexplains**.
 
 ## Video rendering
 - Manim Community Edition creates mathematical animations.
 - GitHub Actions renders videos in the cloud.
-- Piper TTS creates offline narration.
+- Indic Parler-TTS creates the narration once on a free GPU (Google Colab); the audio is committed to `voice/prerendered/` and reused by every render.
 - FFmpeg assembles audio/video output.
 
 See [the 45-day launch and Kinematics plan](course/LAUNCH-45-DAY-PLAN.md) for the production sequence and lesson standards.

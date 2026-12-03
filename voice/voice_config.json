@@ -1,0 +1,7 @@
+{
+  "name": "CurioMotion Hindi Male Energetic Voice",
+  "model": "ai4bharat/indic-parler-tts",
+  "seed": 2001,
+  "description": "A male speaker delivers a lesson in a confident, energetic and enthusiastic tone, medium pitch, like a passionate JEE physics teacher. He has very clear pronunciation. The recording is very clean and close-mic, with no background noise and no echo.",
+  "locked": false
+}
