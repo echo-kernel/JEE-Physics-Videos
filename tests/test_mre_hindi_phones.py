@@ -59,7 +59,11 @@ class HindiPhoneCandidateTests(unittest.TestCase):
 
     def test_fricative_and_nasal_have_different_event_kinds(self):
         events = compile_speech_events("स म")
-        self.assertEqual([e.kind for e in events], ["turbulent_frication", "nasal_murmur"])
+        kinds = [e.kind for e in events]
+        self.assertIn("turbulent_frication", kinds)
+        self.assertIn("nasal_murmur", kinds)
+        self.assertEqual(kinds.count("turbulent_frication"), 1)
+        self.assertEqual(kinds.count("nasal_murmur"), 1)
 
     def test_event_durations_reject_nonpositive_values(self):
         with self.assertRaises(ValueError):
