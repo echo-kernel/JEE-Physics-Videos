@@ -131,3 +131,23 @@ This isolates the proposed search mechanism from conventional synthesis. It also
 ## 9. Decision
 
 CALS is the most precise candidate currently on the table, but it is not established as new. The first implementation should be a falsification tool, not a voice engine. If prior art defeats the mechanism, discard it rather than rename it.
+
+
+## 10. Prior-art review update — 2026-12-03
+
+A targeted search found prior work that is substantially closer to the current CALS implementation than the initial comparison list:
+
+- **AGeSS / Automatic Generation of Sound Synthesis Techniques (MIT thesis, 2001):** formulates sound-synthesis technique design as a search over valid functional forms and parameters; represents synthesizer topologies as graphs/expression trees; uses genetic programming and analytical/perceptual distance measures. https://dspace.mit.edu/entities/publication/cf010a96-1e5d-48d7-9a43-4f0f6079de97
+- **Automatic Design of Sound Synthesis Techniques by means of Genetic Programming (AES, 2002):** searches functional forms, fits parameters and evaluates target-vs-generated sound with a psychoacoustic model. https://aes.org/publications/elibrary/elibrary-page/?id=11250
+- **White Box Search over Audio Synthesizer Parameters (2023):** searches synthesizer patch connections and parameters to match a target sound. https://gfx.cs.princeton.edu/gfx/pubs/Yang_2023_WBS/yang-white-box-2023.pdf
+- **AudioGenX (AAAI 2025):** applies factual/counterfactual perturbation objectives to explain text-to-audio generation at the audio-token level. This is not the same task as CALS, but it shows counterfactual audio reasoning is not itself a novelty claim. https://ojs.aaai.org/index.php/AAAI/article/view/33950
+
+### Updated assessment
+
+The present typed graph, operator substitution, parameter stepping, connection rewiring and candidate scoring are **not a defensible novelty claim**. They sit directly inside the established family of graph-based sound-synthesis search and synthesizer-parameter optimization. The current simulator's structural score is also only a software placeholder: it does not model listener judgments, acoustic outcomes, phonetic distinctions or preservation of previously passed contrasts.
+
+The narrower counterfactual listener-guided loop remains an unproven research question, not an established invention. The sources above do not by themselves prove that exact loop was previously disclosed, but they make any broad claim of a new sound-synthesizer search method untenable. A proper claim chart and full patent-family search would still be required before any novelty or patentability conclusion.
+
+### Decision gate
+
+Do not expand the current graph search into a voice engine or describe it as original technology. First compare the exact proposed listener-guided minimal-intervention protocol against AGeSS, later synthesizer-search systems, active-learning/psychophysics methods and speech-specific contrastive learning. If the only remaining difference is applying known search and listener feedback to Hindi phonetic targets, treat that as an application/integration rather than a new synthesis principle and pivot to a genuinely different mechanism.
