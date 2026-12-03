@@ -15,7 +15,7 @@ MODIFIERS = set("ंँः़")
 INDEPENDENT_SIGNS = set("ऽॐ")
 VOWEL_NAMES = {
     "": "inherent_a", "ा": "aa", "ि": "i", "ी": "ii",
-    "ु": "u", "ू": "uu", "ृ": " vocalic_r", "ॄ": "vocalic_rr",
+    "ु": "u", "ू": "uu", "ृ": "vocalic_r", "ॄ": "vocalic_rr",
     "ॢ": "vocalic_l", "े": "e", "ै": "ai", "ो": "o", "ौ": "au",
 }
 INDEPENDENT_VOWEL_NAMES = {
@@ -56,9 +56,15 @@ def segment_hindi(text: str) -> list[Akshara]:
             start = i
             cluster = [ch]
             i += 1
-            while i + 1 < len(text) and text[i] == VIRAMA and text[i + 1] in CONSONANTS:
-                cluster.append(text[i + 1])
-                i += 2
+            explicit_halant = False
+            while i < len(text) and text[i] == VIRAMA:
+                if i + 1 < len(text) and text[i + 1] in CONSONANTS:
+                    cluster.append(text[i + 1])
+                    i += 2
+                else:
+                    explicit_halant = True
+                    i += 1
+                    break
             matra = ""
             if i < len(text) and text[i] in MATRAS:
                 matra = text[i]
@@ -67,9 +73,9 @@ def segment_hindi(text: str) -> list[Akshara]:
             while i < len(text) and text[i] in MODIFIERS:
                 modifiers.append(text[i])
                 i += 1
+            vowel = None if explicit_halant else VOWEL_NAMES[matra]
             result.append(Akshara(
-                text[start:i], tuple(cluster), VOWEL_NAMES[matra],
-                tuple(modifiers), "akshara",
+                text[start:i], tuple(cluster), vowel, tuple(modifiers), "akshara",
             ))
             continue
         if ch in INDEPENDENT_SIGNS or ch in MODIFIERS or ch in MATRAS or ch == VIRAMA:
