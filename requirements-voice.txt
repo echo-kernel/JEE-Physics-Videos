@@ -1,0 +1,6 @@
+# Only needed to CREATE narration audio (audition / --prerender) on a GPU machine
+# such as Google Colab. GitHub Actions does not need these. See voice/README.md.
+git+https://github.com/huggingface/parler-tts.git
+transformers
+soundfile
+torch
