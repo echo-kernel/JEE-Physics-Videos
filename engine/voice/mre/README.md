@@ -1,47 +1,45 @@
-# CurioMotion Hindi Voice Research — MRE v0.2
+# CurioMotion Hindi Voice Research — MRE v0.3
 
-This repository branch contains an experimental Hindi text frontend and
-articulatory gesture planner. **It does not yet generate speech audio.**
+This branch contains a Hindi orthographic frontend, coarse gesture planner,
+and first dependency-free acoustic experiment. **It is not yet a working
+Hindi speech engine and must not be presented as human-like narration.**
 
-## Current pipeline
+## Pipeline
+1. `orthography.py`: segments Devanagari into written aksharas.
+2. `gestures.py`: maps units to seven coarse articulatory control trajectories.
+3. `acoustics.py`: renders pulse-like excitation, deterministic aspiration
+   noise, and three time-varying parallel resonators.
+4. `dynamics.py` / `renderer.py`: separate non-speech reaction-medium experiment.
 
-1. `orthography.py`: segments Devanagari into written aksharas and preserves
-   conjuncts, vowel signs, modifiers, spaces, and punctuation.
-2. `gestures.py`: creates coarse articulatory control targets for consonants
-   and vowels and samples smooth time trajectories.
-3. `dynamics.py` and `renderer.py`: a separate reaction-medium sound experiment.
-   Its output is not speech and is not used as if it were Hindi narration.
-
-## Try the gesture planner
-
+## Try the acoustic experiment
 ```python
-from engine.voice.mre import plan_hindi_gestures, sample_gesture_plan
-
+from engine.voice.mre import plan_hindi_gestures, sample_gesture_plan, render_gesture_audio
 plan = plan_hindi_gestures("नमस्ते भारत")
 frames = sample_gesture_plan(plan, sample_rate=200)
-print("duration:", plan.duration)
-print("frames:", len(frames))
-print("first control state:", frames[0].state)
+audio = render_gesture_audio(frames, sample_rate=16000, f0_hz=120)
+print("samples:", len(audio), "seconds:", len(audio)/16000)
 ```
-
-Each frame contains seven abstract controls: jaw opening, tongue height,
-tongue frontness, lip rounding, lip aperture, velum opening, and glottal
-voicing. Values are normalised from 0 to 1.
+The function returns floating-point samples; it does not write a file.
 
 ## Tests
-
 ```bash
-python -m unittest tests.test_mre_hindi_orthography tests.test_mre_hindi_gestures -v
+python -m unittest tests.test_mre_hindi_orthography tests.test_mre_hindi_gestures tests.test_mre_hindi_acoustics -v
 python -m unittest tests.test_mre_reaction_engine -v
 ```
 
-## Limitations
+## Limitations and scientific status
+Resonances use coarse hand-authored mappings, not measured vocal-tract
+geometry. The model omits validated articulatory geometry, glottal
+aerodynamics, consonant-specific releases, calibrated nasal coupling, speaker
+identity, Hindi prosody, phoneme alignment, and perceptual training. It may
+sound buzzy, vowel-like, or electronic; intelligibility and naturalness are
+unproven.
 
-The mappings are coarse assumptions, not measured human anatomy. There is no
-validated airflow solver, vocal-fold source, acoustic radiation model, speaker
-identity, prosody model, or text-to-audio renderer yet. Gesture-based and
-articulatory synthesis have prior art; no novelty or patentability claim is made.
+Source-filter and articulatory speech synthesis are established research
+directions. This is a transparent baseline, not a claim of a new principle,
+novelty, or patentability. A new contribution requires a precise distinction
+from prior art and controlled comparisons.
 
-**Success criterion:** blinded Hindi listeners must correctly identify generated
-words and complete sentences, and judge naturalness separately. Until then,
-this is a research prototype, not a working Hindi voice.
+**Success criterion:** blinded Hindi listeners must correctly identify words
+and complete sentences, with naturalness scored separately. Until then this
+is a research prototype, not a working Hindi voice.
