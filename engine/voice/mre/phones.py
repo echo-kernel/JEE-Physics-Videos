@@ -63,6 +63,7 @@ PLACE = {
 }
 STOP_BASES = {"k", "ɡ", "ʈ", "ɖ", "t̪", "d̪", "p", "b", "q"}
 FRICATIVES = {"ʃ", "ʂ", "s", "ɦ", "x", "ɣ", "z", "f"}
+AFFRICATES = {"t͡ʃ", "d͡ʒ"}
 NASALS = {"ŋ", "ɲ", "ɳ", "n", "m"}
 APPROXIMANTS = {"j", "ʋ", "l", "ɭ"}
 VOWELS = set(VOWEL_PHONES.values())
@@ -165,6 +166,14 @@ def compile_speech_events(
             add(phone, "release_burst", consonant_duration_s * 0.05, place, "unvoiced")
             if _is_aspirated(phone):
                 add(phone, "aspiration", consonant_duration_s * 0.40, place, "unvoiced")
+        elif base in AFFRICATES:
+            add(phone, "oral_closure", consonant_duration_s * 0.45, place,
+                "voiced" if base == "d͡ʒ" else "unvoiced")
+            add(phone, "release_burst", consonant_duration_s * 0.05, place, "unvoiced")
+            add(phone, "turbulent_frication", consonant_duration_s * 0.50, place,
+                "voiced" if base == "d͡ʒ" else "unvoiced")
+            if _is_aspirated(phone):
+                add(phone, "aspiration", consonant_duration_s * 0.20, place, "unvoiced")
         elif base in FRICATIVES:
             add(phone, "turbulent_frication", consonant_duration_s, place,
                 "voiced" if base in {"ɦ", "ɣ", "z"} else "unvoiced")
