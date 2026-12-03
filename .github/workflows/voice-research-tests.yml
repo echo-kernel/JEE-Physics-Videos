@@ -24,9 +24,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Run Hindi frontend, gesture, and acoustic tests
+      - name: Run Hindi frontend, gesture, acoustic, and phone tests
         run: |
           python -m unittest \
             tests.test_mre_hindi_orthography \
             tests.test_mre_hindi_gestures \
-            tests.test_mre_hindi_acoustics -v
+            tests.test_mre_hindi_acoustics \
+            tests.test_mre_hindi_phones -v
