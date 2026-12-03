@@ -34,8 +34,7 @@ def structural_score(program: Program, constraints: StructuralConstraints = Stru
     missing_operators = len(set(constraints.required_operators) - present)
     return (
         missing_operators
-
-        max(0, constraints.min_nodes - node_count)
+        + max(0, constraints.min_nodes - node_count)
         + max(0, node_count - constraints.max_nodes)
         + max(0, edge_count - constraints.max_edges)
         + max(0, parameter_count - constraints.max_parameters)
