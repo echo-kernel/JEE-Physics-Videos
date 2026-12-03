@@ -44,6 +44,13 @@ class HindiPhoneCandidateTests(unittest.TestCase):
         self.assertEqual(kinds.count("release_burst"), 2)
         self.assertEqual(kinds.count("aspiration"), 1)
 
+    def test_affricates_have_closure_and_frication_components(self):
+        events = compile_speech_events("च ज")
+        kinds = [e.kind for e in events]
+        self.assertEqual(kinds.count("oral_closure"), 2)
+        self.assertEqual(kinds.count("release_burst"), 2)
+        self.assertEqual(kinds.count("turbulent_frication"), 2)
+
     def test_vowels_are_voiced_and_have_ordered_times(self):
         events = compile_speech_events("आ इ")
         self.assertEqual([e.kind for e in events], ["voiced_vowel", "voiced_vowel"])
