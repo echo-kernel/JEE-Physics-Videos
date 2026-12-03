@@ -23,6 +23,10 @@ class HindiOrthographyTests(unittest.TestCase):
         self.assertEqual(units[0].consonants, ("स", "त"))
         self.assertEqual(units[0].vowel, "inherent_a")
 
+    def test_trailing_halant_has_no_inherent_vowel(self):
+        units = segment_hindi("क्")
+        self.assertIsNone(units[0].vowel)
+
     def test_spaces_and_punctuation_are_retained(self):
         units = segment_hindi("नमस्ते, भारत!")
         self.assertEqual("".join(u.text for u in units), "नमस्ते, भारत!")
