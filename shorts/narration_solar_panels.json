@@ -1,11 +1,11 @@
 {
   "sections": {
-    "hook": "Have you ever wondered how sunlight becomes the electricity that powers your home? A solar panel converts light into electrical energy.",
-    "sunlight": "Inside a solar panel are photovoltaic cells, usually made from silicon. When sunlight reaches a cell, photons transfer energy to electrons in the material.",
-    "electricity": "The cell has an electric field at a junction. It helps separate electric charges and creates a voltage. When we connect a circuit, electrons flow through the external wire. That is electric current.",
-    "panel": "Many photovoltaic cells are connected together to make a solar module. Modules can be combined into an array to produce more electrical power.",
-    "inverter": "A typical solar panel produces direct current, or DC. An inverter converts this into alternating current, or AC, which most household appliances use.",
-    "home": "The AC electricity can power your home. If your system is grid-connected, extra electricity may be sent to the grid, depending on your setup and local rules.",
-    "outro": "The journey is sunlight, photovoltaic cells, DC electricity, an inverter, and finally usable AC power. That is how solar panels turn sunlight into electricity."
+    "hook": "क्या आपने कभी सोचा है कि सूरज की रोशनी से आपके घर में बिजली कैसे आती है? सोलर पैनल सूर्य के प्रकाश को विद्युत ऊर्जा में बदलता है।",
+    "sunlight": "सोलर पैनल के अंदर फोटोवोल्टाइक सेल होते हैं, जो आमतौर पर सिलिकॉन से बने होते हैं। जब सूर्य का प्रकाश सेल पर पड़ता है, तो फोटॉन अपनी ऊर्जा सिलिकॉन के इलेक्ट्रॉनों को देते हैं।",
+    "electricity": "सेल के अंदर एक जंक्शन पर विद्युत क्षेत्र बनता है। यह आवेशों को अलग करने में मदद करता है और वोल्टेज पैदा करता है। जब हम बाहरी तार से सर्किट जोड़ते हैं, तो इलेक्ट्रॉन तार में गति करते हैं। इसी से विद्युत धारा मिलती है।",
+    "panel": "कई फोटोवोल्टाइक सेल मिलकर एक सोलर मॉड्यूल बनाते हैं। और कई मॉड्यूल को जोड़कर एक बड़ा सोलर ऐरे बनाया जा सकता है, जिससे अधिक विद्युत शक्ति मिलती है।",
+    "inverter": "सोलर पैनल आमतौर पर डायरेक्ट करंट, यानी डीसी, पैदा करता है। इन्वर्टर इस डीसी को अल्टरनेटिंग करंट, यानी एसी, में बदलता है। घर के अधिकतर उपकरण एसी बिजली से चलते हैं।",
+    "home": "इन्वर्टर से मिली एसी बिजली आपके घर को चला सकती है। अगर आपका सिस्टम बिजली ग्रिड से जुड़ा है, तो अतिरिक्त बिजली आपके सेटअप और स्थानीय नियमों के अनुसार ग्रिड में भेजी जा सकती है।",
+    "outro": "तो पूरी प्रक्रिया है: सूर्य का प्रकाश, फोटोवोल्टाइक सेल, डीसी बिजली, इन्वर्टर और फिर एसी बिजली। इसी तरह सोलर पैनल सूरज की रोशनी को हमारे उपयोग की बिजली में बदलते हैं।"
   }
 }
