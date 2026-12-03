@@ -29,7 +29,7 @@ CONSONANT_PHONES = {
     "ज़": "z", "ड़": "ɽ", "ढ़": "ɽʱ", "फ़": "f",
 }
 VOWEL_PHONES = {
-    "a": "ə", "aa": "aː", "i": "ɪ", "ii": "iː",
+    "a": "ə", "inherent_a": "ə", "aa": "aː", "i": "ɪ", "ii": "iː",
     "u": "ʊ", "uu": "uː", "vocalic_r": "r̩",
     "vocalic_rr": "r̩ː", "vocalic_l": "l̩",
     "e": "eː", "ai": "ɛː", "o": "oː", "au": "ɔː",
