@@ -11,7 +11,7 @@ import math
 
 @dataclass(frozen=True)
 class ReactionIntent:
-    """Abstract communicative timing controls; deliberately not phoneme labels."""
+    """Abstract timing controls; deliberately not phoneme labels."""
     activation: float = 0.72
     persistence: float = 0.58
     release: float = 0.42
@@ -35,7 +35,6 @@ class ReactionConfig:
     recovery_a: float = 0.7
     recovery_b: float = 0.8
     drive_scale: float = 1.15
-    output_mix: float = 0.85
 
     def validate(self) -> None:
         if not 8000 <= self.sample_rate <= 48000:
@@ -46,8 +45,8 @@ class ReactionConfig:
             raise ValueError("coupling must be in [0, 0.2]")
         if not 0.001 <= self.epsilon <= 0.5:
             raise ValueError("epsilon must be in [0.001, 0.5]")
-        if self.drive_scale <= 0.0 or not 0.0 <= self.output_mix <= 1.0:
-            raise ValueError("drive_scale must be positive and output_mix in [0, 1]")
+        if self.drive_scale <= 0.0:
+            raise ValueError("drive_scale must be positive")
 
 
 def _laplacian(values: list[float], index: int) -> float:
