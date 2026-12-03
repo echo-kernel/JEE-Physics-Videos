@@ -5,6 +5,7 @@ excitation. It is an experimental synthesizer, not production-quality TTS.
 """
 from __future__ import annotations
 import math
+from dataclasses import replace
 from .dsp import normalize
 from .frontend import analyze_hindi_text
 from .hindi_inventory import VOWELS
@@ -87,7 +88,7 @@ def _stop(phone: str, config: VoiceConfig, duration: float) -> list[float]:
 def synthesize_phoneme(phone: str, config: VoiceConfig = VoiceConfig()) -> list[float]:
     config.validate()
     if phone in IPA_TO_VOWEL:
-        return synthesize_vowel(IPA_TO_VOWEL[phone], config)
+        return synthesize_vowel(IPA_TO_VOWEL[phone], replace(config, duration_seconds=min(config.duration_seconds, 0.18)))
     if phone in {"<pause>", "<short_pause>"}:
         duration = 0.24 if phone == "<pause>" else 0.11
         return [0.0] * int(config.sample_rate * duration)
