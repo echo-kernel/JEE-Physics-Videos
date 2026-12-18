@@ -1,0 +1,3 @@
+[submodule "vendor/blender-skills"]
+	path = vendor/blender-skills
+	url = https://github.com/EL4CTEO/blender-skills.git
