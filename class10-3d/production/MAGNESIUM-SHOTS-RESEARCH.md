@@ -54,4 +54,4 @@ Sources:
 
 ## Important limits
 
-Automated image checks do not establish realism. The generated images still require human inspection at full resolution. No shot is approved until that review. No full video, combustion simulation, narration, or upload is included in this change.
+Automated image checks do not establish realism. The generated images still require human inspection at full resolution. No shot is approved until that review. No full video, combustion simulation, narration, or upload is included in this change.\n\n## First Cycles preview diagnostic\n\nThe first Cycles output exposed excessive highlight clipping (77.67% near-white pixels in Shot 01) and incorrect macro focus caused by using the ribbon object's origin rather than a measured focus distance. Light energy has been reduced substantially and camera focus distance is now calculated from the intended target. The next still review will determine whether these corrections are sufficient.
