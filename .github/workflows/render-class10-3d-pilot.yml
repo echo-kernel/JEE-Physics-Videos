@@ -6,52 +6,122 @@ on:
     branches: [main, class10-3d-pilot]
     paths:
       - 'class10-3d/**'
-      - '.github/workflows/render-class10-3d-pilot.yml'
 
 permissions:
   contents: read
 
 jobs:
-  render:
+  build_scene:
+    name: Build editable Blender scene
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 20
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-
-      - name: Install Blender, FFmpeg and headless graphics dependencies
+      - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg xvfb libegl1 libegl-mesa0 libgl1 libglx-mesa0 libgl1-mesa-dri libgbm1 libx11-6 libxext6 libxrender1 libxi6 libxfixes3
-
-      - name: Show Blender and graphics-library versions
-        run: |
-          blender --version
-          ldconfig -p | grep -E 'lib(EGL|GL|gbm)\.so' || true
-
-      - name: Build editable 3D scene
+          sudo apt-get install -y blender
+      - name: Build scene once
         env:
           CLASS10_OUTPUT_DIR: ${{ github.workspace }}/output
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
           mkdir -p output
-          xvfb-run -a blender -b -t 2 --python class10-3d/blender/01_magnesium_oxidation.py
+          blender -b -t 2 --python class10-3d/blender/01_magnesium_oxidation.py
+          test -s output/class10_chemistry_pilot.blend
+      - name: Save scene artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: class10-blender-scene
+          path: output/class10_chemistry_pilot.blend
+          if-no-files-found: error
+          retention-days: 7
 
-      - name: Render MP4 with a virtual display and software OpenGL
+  render_chunks:
+    name: Render frames ${{ matrix.part }} ( ${{ matrix.start }}-${{ matrix.end }} )
+    needs: build_scene
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - part: 1
+            start: 1
+            end: 48
+          - part: 2
+            start: 49
+            end: 96
+          - part: 3
+            start: 97
+            end: 144
+          - part: 4
+            start: 145
+            end: 192
+          - part: 5
+            start: 193
+            end: 240
+          - part: 6
+            start: 241
+            end: 288
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Download editable scene
+        uses: actions/download-artifact@v4
+        with:
+          name: class10-blender-scene
+          path: scene
+      - name: Install Blender and headless graphics dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender xvfb libegl1 libegl-mesa0 libgl1 libglx-mesa0 libgl1-mesa-dri libgbm1 libx11-6 libxext6 libxrender1 libxi6 libxfixes3
+      - name: Render this frame range
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
           EGL_PLATFORM: "surfaceless"
         run: |
-          xvfb-run -a blender -b output/class10_chemistry_pilot.blend -t 2 --python-expr "import bpy; s=bpy.context.scene; s.render.image_settings.file_format='FFMPEG'; s.render.ffmpeg.format='MPEG4'; s.render.ffmpeg.codec='H264'; s.render.ffmpeg.constant_rate_factor='MEDIUM'; s.render.filepath='output/class10_chemical_reaction.mp4'; bpy.ops.render.render(animation=True)"
-          test -s output/class10_chemical_reaction.mp4
-          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 output/class10_chemical_reaction.mp4
-
-      - name: Upload review artifact
+          mkdir -p frames
+          xvfb-run -a blender -b scene/class10_chemistry_pilot.blend -t 2 --python-expr "import bpy; s=bpy.context.scene; s.frame_start=${{ matrix.start }}; s.frame_end=${{ matrix.end }}; s.render.image_settings.file_format='PNG'; s.render.image_settings.color_mode='RGBA'; s.render.filepath='${{ github.workspace }}/frames/frame_'; bpy.ops.render.render(animation=True)"
+          test "$(find frames -maxdepth 1 -name 'frame_*.png' | wc -l)" -eq $((${{ matrix.end }}-${{ matrix.start }}+1))
+      - name: Save completed frame batch
         uses: actions/upload-artifact@v4
         with:
-          name: class10-3d-pilot
-          path: |
-            output/class10_chemical_reaction.mp4
-            output/class10_chemistry_pilot.blend
+          name: frames-${{ matrix.part }}
+          path: frames/frame_*.png
+          if-no-files-found: error
+          retention-days: 7
+
+  assemble_video:
+    name: Assemble and verify final MP4
+    needs: render_chunks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Download all completed frame batches
+        uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          path: frames
+          merge-multiple: true
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Verify all frames and assemble MP4
+        run: |
+          count=$(find frames -maxdepth 1 -name 'frame_*.png' | wc -l)
+          echo "Downloaded frame count: $count"
+          test "$count" -eq 288
+          ffmpeg -y -framerate 24 -start_number 1 -i frames/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 18 -movflags +faststart output.mp4
+          test -s output.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 output.mp4
+      - name: Upload final review video
+        uses: actions/upload-artifact@v4
+        with:
+          name: class10-3d-pilot-final
+          path: output.mp4
           if-no-files-found: error
           retention-days: 7
