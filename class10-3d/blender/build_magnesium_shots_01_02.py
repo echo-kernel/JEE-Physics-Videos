@@ -24,7 +24,7 @@ scene.render.image_settings.color_depth="8"
 scene.render.film_transparent=False
 scene.view_settings.view_transform="AgX"
 scene.view_settings.look="AgX - Medium High Contrast"
-scene.view_settings.exposure=0.0
+scene.view_settings.exposure=-0.35
 scene.view_settings.gamma=1.0
 scene.render.image_settings.compression=15
 
@@ -170,16 +170,16 @@ def area(name,loc,target,power,size_x,size_y,color):
     o.data.energy=power; o.data.shape="RECTANGLE"; o.data.size=size_x; o.data.size_y=size_y
     o.data.color=color; aim(o,target); return o
 hero=(0,0,table_top+.01)
-area("Large overhead softbox",(-.10,-.16,1.28),hero,65,.38,.22,(.82,.89,1.0))
-area("Narrow silver edge strip",(.08,.02,1.02),hero,38,.28,.035,(1.0,.96,.88))
-area("Soft front fill",(.18,-.22,.94),hero,12,.22,.16,(.78,.86,1.0))
-area("Back rim softbox",(-.18,.18,1.12),hero,28,.25,.06,(1.0,.88,.72))
+area("Large overhead softbox",(-.10,-.16,1.28),hero,5.5,.38,.22,(.82,.89,1.0))
+area("Narrow silver edge strip",(.08,.02,1.02),hero,3.2,.28,.035,(1.0,.96,.88))
+area("Soft front fill",(.18,-.22,.94),hero,1.0,.22,.16,(.78,.86,1.0))
+area("Back rim softbox",(-.18,.18,1.12),hero,2.2,.25,.06,(1.0,.88,.72))
 
 def camera(name,loc,target,lens,focus_obj,fstop):
     bpy.ops.object.camera_add(location=loc); c=bpy.context.object; c.name=name
     c.data.lens=lens; c.data.sensor_width=36
     aim(c,target)
-    c.data.dof.use_dof=True; c.data.dof.focus_object=focus_obj; c.data.dof.aperture_fstop=fstop
+    c.data.dof.use_dof=True; c.data.dof.focus_object=None; c.data.dof.focus_distance=(Vector(target)-Vector(loc)).length; c.data.dof.aperture_fstop=fstop
     scene.camera=c; return c
 
 # Shot 01: context-first, ribbon and tongs readable; watch glass and unlit burner establish NCERT setup.
