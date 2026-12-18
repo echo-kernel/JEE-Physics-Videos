@@ -2,6 +2,11 @@ name: Render Class 10 3D pilot
 
 on:
   workflow_dispatch:
+  push:
+    branches: [class10-3d-pilot]
+    paths:
+      - 'class10-3d/**'
+      - '.github/workflows/render-class10-3d-pilot.yml'
 
 permissions:
   contents: read
