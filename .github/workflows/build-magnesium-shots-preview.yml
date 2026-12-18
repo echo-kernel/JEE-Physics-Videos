@@ -1,5 +1,5 @@
 name: Build magnesium shots 01-02 still preview
-# Re-run after camera and exposure corrections in the scene builder.
+# Re-run after camera, exposure and ribbon-clearance corrections.
 
 on:
   pull_request:
