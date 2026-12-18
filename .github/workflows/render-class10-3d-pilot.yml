@@ -14,27 +14,37 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Install Blender and FFmpeg
+      - name: Install Blender, FFmpeg and headless graphics dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg
+          sudo apt-get install -y blender ffmpeg xvfb libegl1 libegl-mesa0 libgl1 libglx-mesa0 libgl1-mesa-dri libgbm1 libx11-6 libxext6 libxrender1 libxi6 libxfixes3
 
-      - name: Show Blender version
-        run: blender --version
+      - name: Show Blender and graphics-library versions
+        run: |
+          blender --version
+          ldconfig -p | grep -E 'lib(EGL|GL|gbm)\.so' || true
 
-      - name: Render 3D scene to MP4
+      - name: Build editable 3D scene
         env:
           CLASS10_OUTPUT_DIR: ${{ github.workspace }}/output
+          LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
           mkdir -p output
-          blender -b -t 2 --python class10-3d/blender/01_magnesium_oxidation.py
-          blender -b output/class10_chemistry_pilot.blend -t 2 --python-expr "import bpy; s=bpy.context.scene; s.render.image_settings.file_format='FFMPEG'; s.render.ffmpeg.format='MPEG4'; s.render.ffmpeg.codec='H264'; s.render.ffmpeg.constant_rate_factor='MEDIUM'; s.render.filepath='output/class10_chemical_reaction.mp4'; bpy.ops.render.render(animation=True)"
+          xvfb-run -a blender -b -t 2 --python class10-3d/blender/01_magnesium_oxidation.py
+
+      - name: Render MP4 with a virtual display and software OpenGL
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          EGL_PLATFORM: "surfaceless"
+        run: |
+          xvfb-run -a blender -b output/class10_chemistry_pilot.blend -t 2 --python-expr "import bpy; s=bpy.context.scene; s.render.image_settings.file_format='FFMPEG'; s.render.ffmpeg.format='MPEG4'; s.render.ffmpeg.codec='H264'; s.render.ffmpeg.constant_rate_factor='MEDIUM'; s.render.filepath='output/class10_chemical_reaction.mp4'; bpy.ops.render.render(animation=True)"
           test -s output/class10_chemical_reaction.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 output/class10_chemical_reaction.mp4
 
       - name: Upload review artifact
         uses: actions/upload-artifact@v4
