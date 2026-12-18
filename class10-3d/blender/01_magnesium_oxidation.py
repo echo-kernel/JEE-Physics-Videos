@@ -85,9 +85,9 @@ for i, p in enumerate(path):
     prev = Vector(path[max(0, i-1)])
     nxt = Vector(path[min(len(path)-1, i+1)])
     tangent = (nxt - prev).normalized()
-    side = Vector((-tangent.z, 0, tangent.x)).normalized()
+    side = Vector((0, 1, 0))
     for w, h in [(-1,-1), (1,-1), (1,1), (-1,1)]:
-        v = Vector(p) + side * width * 0.5 * w + Vector((0, thick * 0.5 * h, 0))
+        v = Vector(p) + side * width * 0.5 * w + Vector((0, 0, thick * 0.5 * h))
         verts.append(tuple(v))
 faces = []
 for i in range(len(path)-1):
