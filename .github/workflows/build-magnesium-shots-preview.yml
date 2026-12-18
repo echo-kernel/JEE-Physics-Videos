@@ -1,0 +1,70 @@
+name: Build magnesium shots 01-02 still preview
+# PR/manual still review only. This workflow never renders a video.\n# Cycles CPU preview: no OIDN dependency; the builder disables denoising for Ubuntu's packaged Blender.\n# Always upload rendered files so failed visual gates can be inspected and diagnosed.
+
+on:
+  pull_request:
+    paths:
+      - "class10-3d/production/**"
+      - "class10-3d/blender/**"
+      - ".github/workflows/build-magnesium-shots-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+      - name: Install pinned preview dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender libegl1 libgl1 libgles2 python3-pil
+          blender --version
+      - name: Build physically scaled assets and render two stills
+        env:
+          CLASS10_OUTPUT_DIR: ${{ github.workspace }}/output
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          mkdir -p output
+          blender -b -t 2 --python class10-3d/blender/build_magnesium_shots_01_02.py
+          test -s output/shot01_establishing.png
+          test -s output/shot02_surface_detail.png
+          test -s output/magnesium_shots_01_02.blend
+      - name: Run image integrity guardrails
+        run: |
+          python3 - <<'PY'
+          from PIL import Image, ImageStat
+          import os
+          for name in ("shot01_establishing.png", "shot02_surface_detail.png"):
+              path=os.path.join("output",name)
+              im=Image.open(path).convert("RGB")
+              if im.size != (1280,720):
+                  raise SystemExit(f"FAIL {name}: expected 1280x720, got {im.size}")
+              stat=ImageStat.Stat(im)
+              if max(stat.stddev) < 7:
+                  raise SystemExit(f"FAIL {name}: image is nearly uniform")
+              px=list(im.getdata())
+              white=sum(1 for r,g,b in px if r>248 and g>248 and b>248)/len(px)
+              black=sum(1 for r,g,b in px if r<3 and g<3 and b<3)/len(px)
+              print(f"{name}: stddev={[round(v,1) for v in stat.stddev]}, near-white={white:.2%}, crushed-black={black:.2%}")
+              if white > .18:
+                  raise SystemExit(f"FAIL {name}: excessive near-white clipping")
+              if black > .35:
+                  raise SystemExit(f"FAIL {name}: excessive crushed blacks")
+          print("IMAGE_GUARDRAILS_PASS; visual approval remains a separate human review.")
+          PY
+      - name: Upload stills and editable scene (even when QA flags a problem)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: magnesium-shots-01-02-research-rebuild
+          path: |
+            output/shot01_establishing.png
+            output/shot02_surface_detail.png
+            output/magnesium_shots_01_02.blend
+          if-no-files-found: error
+          retention-days: 7
