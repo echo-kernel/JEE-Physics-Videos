@@ -140,3 +140,5 @@ scene.camera=cam1
 scene.render.filepath="//preview/"
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT,"magnesium_shots_01_02.blend"))
 print("SHOT_ASSET_BUILD_OK: shots 01 and 02 rendered; no combustion assets created.")
+
+# Preview policy: render only the two approved still frames; no animation or combustion pass.
