@@ -11,8 +11,8 @@ bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
 scene=bpy.context.scene
 scene.render.engine="CYCLES"
-scene.cycles.samples=32
-scene.cycles.use_denoising=True
+scene.cycles.samples=64
+scene.cycles.use_denoising=False  # Ubuntu Blender package is built without OpenImageDenoiser
 scene.render.threads_mode="FIXED"
 scene.render.threads=2
 scene.render.resolution_x=1280
@@ -52,7 +52,6 @@ def cube(name,loc,scale,material,bevel=0.0):
     o.data.materials.append(material)
     if bevel:
         b=o.modifiers.new("Manufactured edge radius","BEVEL"); b.width=bevel; b.segments=4
-        o.modifiers.new("Weighted corner normals","WEIGHTED_NORMAL")
     return o
 
 def beam(name,a,b,r,material,r2=None):
@@ -61,7 +60,6 @@ def beam(name,a,b,r,material,r2=None):
     o=bpy.context.object; o.name=name; o.rotation_euler=d.to_track_quat("Z","Y").to_euler()
     o.data.materials.append(material)
     be=o.modifiers.new("Soft machined edges","BEVEL"); be.width=min(r,r if r2 is None else r2)*.18; be.segments=3
-    o.modifiers.new("Weighted normals","WEIGHTED_NORMAL")
     return o
 
 def cylinder(name,loc,r,depth,material):
