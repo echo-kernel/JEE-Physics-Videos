@@ -70,7 +70,7 @@ centres=[]
 for i in range(N):
     t=i/(N-1); x=-1.25+2.5*t
     y=.10*math.sin(t*math.pi*2.0)+.025*math.sin(t*math.pi*7)
-    z=.112+.045*math.sin(t*math.pi*2.7)+.012*math.sin(t*math.pi*9)
+    z=.225+.022*math.sin(t*math.pi*2.7)+.006*math.sin(t*math.pi*9)  # keep the full strip above the ceramic tile
     centres.append(Vector((x,y,z)))
 verts=[]
 for i,c in enumerate(centres):
