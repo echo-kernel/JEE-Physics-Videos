@@ -22,7 +22,10 @@ See [the 45-day launch and Kinematics plan](course/LAUNCH-45-DAY-PLAN.md) for th
 ## Accuracy rule
 No fabricated PYQ labels, year/session tags, answer keys or source references. If an official paper cannot be verified, use a clearly labelled original practice question instead.
 
-
 ## New video production standard
 
 All new lessons follow [the cursor-led teaching and PYQ production standard](course/VIDEO-PRODUCTION-STANDARD.md): moving teaching cursor, progressive equation writing, concept-specific diagrams and graphs, and verified JEE Main PYQs. Rendering creates a review artifact only; YouTube upload is a separate manual step.
+
+## Blender production skills
+
+This repository includes the MIT-licensed [EL4CTEO Blender Agent Skills](https://github.com/EL4CTEO/blender-skills) as a pinned Git submodule at `vendor/blender-skills`. See [the integration guide](class10-3d/BLENDER-SKILLS.md) for setup, attribution and quality-control workflow. The submodule must be initialized separately with `git submodule update --init --recursive`.
