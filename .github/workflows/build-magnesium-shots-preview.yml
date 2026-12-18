@@ -57,7 +57,8 @@ jobs:
                   raise SystemExit(f"FAIL {name}: excessive crushed blacks")
           print("IMAGE_GUARDRAILS_PASS; visual approval remains a separate human review.")
           PY
-      - name: Upload stills and editable scene
+      - name: Upload stills and editable scene (even when QA flags a problem)
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: magnesium-shots-01-02-research-rebuild
