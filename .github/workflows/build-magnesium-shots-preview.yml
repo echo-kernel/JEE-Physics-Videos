@@ -1,5 +1,5 @@
 name: Build magnesium shots 01-02 still preview
-# Re-run after ribbon seating and forceps alignment corrections.
+# Manual/PR still-image review only. This workflow never renders a video.
 
 on:
   pull_request:
@@ -19,10 +19,10 @@ jobs:
     steps:
       - name: Checkout branch
         uses: actions/checkout@v4
-      - name: Install Blender and headless OpenGL libraries
+      - name: Install Blender, headless graphics and image QA
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender libegl1 libgl1 libgles2
+          sudo apt-get install -y blender libegl1 libgl1 libgles2 python3-pil
           blender --version
       - name: Build assets and render two stills
         env:
@@ -34,11 +34,31 @@ jobs:
           test -s output/shot01_establishing.png
           test -s output/shot02_surface_detail.png
           test -s output/magnesium_shots_01_02.blend
-          file output/*.png
+      - name: Run basic image integrity and exposure guardrails
+        run: |
+          python3 - <<'PY'
+          from PIL import Image, ImageStat
+          import os
+          for name in ("shot01_establishing.png", "shot02_surface_detail.png"):
+              path=os.path.join("output",name)
+              im=Image.open(path).convert("RGB")
+              if im.size != (1280,720):
+                  raise SystemExit(f"FAIL {name}: unexpected dimensions {im.size}")
+              stat=ImageStat.Stat(im)
+              if max(stat.stddev) < 8:
+                  raise SystemExit(f"FAIL {name}: image appears nearly blank or uniform")
+              px=list(im.getdata())
+              clipped=sum(1 for p in px if min(p)>=250)
+              ratio=clipped/len(px)
+              print(f"{name}: size={im.size}, channel_stddev={[round(x,1) for x in stat.stddev]}, near-white_pixels={ratio:.2%}")
+              if ratio > .30:
+                  raise SystemExit(f"FAIL {name}: excessive near-white clipping ({ratio:.1%})")
+          print("IMAGE_GUARDRAILS_PASS (automated checks do not replace visual review)")
+          PY
       - name: Upload stills and editable scene
         uses: actions/upload-artifact@v4
         with:
-          name: magnesium-shots-01-02-still-review
+          name: magnesium-shots-01-02-rebuild-review
           path: |
             output/shot01_establishing.png
             output/shot02_surface_detail.png
