@@ -1,5 +1,5 @@
 name: Build magnesium shots 01-02 still preview
-# PR/manual still review only. This workflow never renders a video.\n# Cycles CPU preview: no OIDN dependency; the builder disables denoising for Ubuntu's packaged Blender.
+# PR/manual still review only. This workflow never renders a video.\n# Cycles CPU preview: no OIDN dependency; the builder disables denoising for Ubuntu's packaged Blender.\n# Always upload rendered files so failed visual gates can be inspected and diagnosed.
 
 on:
   pull_request:
