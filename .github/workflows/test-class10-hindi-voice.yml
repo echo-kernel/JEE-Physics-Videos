@@ -1,0 +1,59 @@
+name: Test free Hindi narration with Piper
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/test-class10-hindi-voice.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  synthesize:
+    name: Generate Hindi male voice preview
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install free Piper TTS
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install piper-tts
+
+      - name: Download Hindi Pratham voice model
+        run: |
+          mkdir -p voices
+          python -m piper.download_voices hi_IN-pratham-medium --data-dir voices
+          test -s voices/hi_IN-pratham-medium.onnx
+          test -s voices/hi_IN-pratham-medium.onnx.json
+
+      - name: Generate Hindi narration sample
+        run: |
+          python -m piper --data-dir voices -m hi_IN-pratham-medium -f class10-hindi-voice-preview.wav -- "नमस्कार विद्यार्थियों! आज हम कक्षा दस विज्ञान के अध्याय रासायनिक अभिक्रियाएँ और समीकरण को समझेंगे। जब मैग्नीशियम ऑक्सीजन के साथ अभिक्रिया करता है, तो मैग्नीशियम ऑक्साइड बनता है। इस अभिक्रिया में परमाणु नष्ट नहीं होते, बल्कि उनका पुनर्विन्यास होता है।"
+          python - <<'PY'
+          import wave
+          path = "class10-hindi-voice-preview.wav"
+          with wave.open(path, "rb") as audio:
+              duration = audio.getnframes() / audio.getframerate()
+              print(f"AUDIO_SECONDS={duration:.2f}")
+              print(f"SAMPLE_RATE={audio.getframerate()}")
+              print(f"CHANNELS={audio.getnchannels()}")
+              assert duration > 3
+          PY
+
+      - name: Upload voice preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: class10-hindi-piper-voice-preview
+          path: class10-hindi-voice-preview.wav
+          if-no-files-found: error
+          retention-days: 7
