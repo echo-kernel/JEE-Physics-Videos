@@ -1,4 +1,5 @@
 name: Build magnesium shots 01-02 still preview
+# Re-run after camera and exposure corrections in the scene builder.
 
 on:
   pull_request:
