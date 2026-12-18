@@ -13,7 +13,7 @@ for datablocks in (bpy.data.materials, bpy.data.curves, bpy.data.cameras, bpy.da
     pass
 
 scene = bpy.context.scene
-scene.render.engine = 'BLENDER_EEVEE_NEXT' if hasattr(bpy.types, 'SceneEEVEE') else 'BLENDER_EEVEE'
+available_engines = scene.render.bl_rna.properties['engine'].enum_items.keys()\nscene.render.engine = 'BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in available_engines else 'BLENDER_EEVEE'
 scene.render.resolution_x = 1920
 scene.render.resolution_y = 1080
 scene.render.resolution_percentage = 100
