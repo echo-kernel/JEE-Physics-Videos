@@ -2,10 +2,6 @@ name: Render Class 10 3D pilot
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main, class10-3d-pilot]
-    paths:
-      - 'class10-3d/**'
 
 permissions:
   contents: read
