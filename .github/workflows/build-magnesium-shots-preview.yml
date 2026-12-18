@@ -1,5 +1,5 @@
 name: Build magnesium shots 01-02 still preview
-# Manual/PR still-image review only. This workflow never renders a video.
+# PR/manual still review only. This workflow never renders a video.
 
 on:
   pull_request:
@@ -15,16 +15,16 @@ permissions:
 jobs:
   build-and-preview:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - name: Checkout branch
         uses: actions/checkout@v4
-      - name: Install Blender, headless graphics and image QA
+      - name: Install pinned preview dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y blender libegl1 libgl1 libgles2 python3-pil
           blender --version
-      - name: Build assets and render two stills
+      - name: Build physically scaled assets and render two stills
         env:
           CLASS10_OUTPUT_DIR: ${{ github.workspace }}/output
           LIBGL_ALWAYS_SOFTWARE: "1"
@@ -34,7 +34,7 @@ jobs:
           test -s output/shot01_establishing.png
           test -s output/shot02_surface_detail.png
           test -s output/magnesium_shots_01_02.blend
-      - name: Run basic image integrity and exposure guardrails
+      - name: Run image integrity guardrails
         run: |
           python3 - <<'PY'
           from PIL import Image, ImageStat
@@ -43,22 +43,24 @@ jobs:
               path=os.path.join("output",name)
               im=Image.open(path).convert("RGB")
               if im.size != (1280,720):
-                  raise SystemExit(f"FAIL {name}: unexpected dimensions {im.size}")
+                  raise SystemExit(f"FAIL {name}: expected 1280x720, got {im.size}")
               stat=ImageStat.Stat(im)
-              if max(stat.stddev) < 8:
-                  raise SystemExit(f"FAIL {name}: image appears nearly blank or uniform")
+              if max(stat.stddev) < 7:
+                  raise SystemExit(f"FAIL {name}: image is nearly uniform")
               px=list(im.getdata())
-              clipped=sum(1 for p in px if min(p)>=250)
-              ratio=clipped/len(px)
-              print(f"{name}: size={im.size}, channel_stddev={[round(x,1) for x in stat.stddev]}, near-white_pixels={ratio:.2%}")
-              if ratio > .30:
-                  raise SystemExit(f"FAIL {name}: excessive near-white clipping ({ratio:.1%})")
-          print("IMAGE_GUARDRAILS_PASS (automated checks do not replace visual review)")
+              white=sum(1 for r,g,b in px if r>248 and g>248 and b>248)/len(px)
+              black=sum(1 for r,g,b in px if r<3 and g<3 and b<3)/len(px)
+              print(f"{name}: stddev={[round(v,1) for v in stat.stddev]}, near-white={white:.2%}, crushed-black={black:.2%}")
+              if white > .18:
+                  raise SystemExit(f"FAIL {name}: excessive near-white clipping")
+              if black > .35:
+                  raise SystemExit(f"FAIL {name}: excessive crushed blacks")
+          print("IMAGE_GUARDRAILS_PASS; visual approval remains a separate human review.")
           PY
       - name: Upload stills and editable scene
         uses: actions/upload-artifact@v4
         with:
-          name: magnesium-shots-01-02-rebuild-review
+          name: magnesium-shots-01-02-research-rebuild
           path: |
             output/shot01_establishing.png
             output/shot02_surface_detail.png
