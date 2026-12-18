@@ -17,12 +17,15 @@ scene.render.film_transparent = False
 scene.render.image_settings.color_depth = "8"
 scene.render.fps = 24
 scene.view_settings.view_transform = "AgX" if "AgX" in bpy.context.scene.view_settings.bl_rna.properties["view_transform"].enum_items.keys() else "Standard"
+scene.view_settings.look = "AgX - Medium High Contrast" if "AgX - Medium High Contrast" in scene.view_settings.bl_rna.properties["look"].enum_items.keys() else "Medium High Contrast"
+scene.view_settings.exposure = -0.8
+scene.view_settings.gamma = 1.0
 scene.render.filepath = os.path.join(OUT, "shot01_establishing.png")
 scene.camera = None
 scene.world = bpy.data.worlds.new("Lab studio world") if not bpy.data.worlds else bpy.data.worlds[0]
 scene.world.use_nodes = True
 scene.world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.025,0.035,0.05,1)
-scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.32
+scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.18
 
 def mat(name, color, metallic=0.0, rough=0.4, noise=False):
     m=bpy.data.materials.new(name); m.diffuse_color=(*color,1); m.use_nodes=True
@@ -115,10 +118,10 @@ def aim(obj, point):
 def area(name,loc,power,color,size,target):
     bpy.ops.object.light_add(type="AREA", location=loc); o=bpy.context.object; o.name=name; o.data.energy=power; o.data.color=color; o.data.shape="DISK"; o.data.size=size; aim(o,target)
     return o
-area("Large cool key softbox",(-2.8,-3.6,4.8),720,(.72,.84,1),4.2,(0,0,0))
-area("Long silver rim strip",(1.2,1.1,3.5),950,(.84,.91,1),2.4,(0,0,.1))
-area("Warm fill card",(-3.8,.2,2.0),260,(1,.72,.48),3.0,(0,0,0))
-area("Top reflection card",(0,-.2,5.0),400,(1,1,1),3.0,(0,0,0))
+area("Large cool key softbox",(-2.8,-3.6,4.8),260,(.72,.84,1),4.2,(0,0,0))
+area("Long silver rim strip",(1.2,1.1,3.5),360,(.84,.91,1),2.4,(0,0,.1))
+area("Warm fill card",(-3.8,.2,2.0),110,(1,.72,.48),3.0,(0,0,0))
+area("Top reflection card",(0,-.2,5.0),150,(1,1,1),3.0,(0,0,0))
 
 def camera(name,loc,target,lens,focus,aperture):
     bpy.ops.object.camera_add(location=loc); c=bpy.context.object; c.name=name; c.data.lens=lens; aim(c,target)
@@ -126,12 +129,12 @@ def camera(name,loc,target,lens,focus,aperture):
     scene.camera=c; return c
 
 # Shot 01: establish the ribbon, tile and lab context.
-cam1=camera("SHOT 01 | Establishing macro", (3.35,-5.8,3.15),(0,0,.08),58,ribbon,5.6)
+cam1=camera("SHOT 01 | Establishing macro", (3.8,-6.8,3.5),(0,0,.08),52,ribbon,6.3)
 scene.render.filepath=os.path.join(OUT,"shot01_establishing.png")
 bpy.ops.render.render(write_still=True)
 
 # Shot 02: grazing macro angle along the brushed strip; narrower focus plane.
-cam2=camera("SHOT 02 | Surface detail",(1.85,-2.05,1.05),(.25,0,.12),92,ribbon,3.2)
+cam2=camera("SHOT 02 | Surface detail",(2.8,-3.8,1.75),(0,0,.12),62,ribbon,5.6)
 scene.render.filepath=os.path.join(OUT,"shot02_surface_detail.png")
 bpy.ops.render.render(write_still=True)
 
