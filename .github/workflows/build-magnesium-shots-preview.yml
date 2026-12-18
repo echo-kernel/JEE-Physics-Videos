@@ -1,0 +1,46 @@
+name: Build magnesium shots 01-02 still preview
+
+on:
+  pull_request:
+    paths:
+      - "class10-3d/production/**"
+      - "class10-3d/blender/**"
+      - ".github/workflows/build-magnesium-shots-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+      - name: Build assets and render two stills
+        env:
+          CLASS10_OUTPUT_DIR: ${{ github.workspace }}/output
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          mkdir -p output
+          blender -b -t 2 --python class10-3d/blender/build_magnesium_shots_01_02.py
+          test -s output/shot01_establishing.png
+          test -s output/shot02_surface_detail.png
+          test -s output/magnesium_shots_01_02.blend
+          file output/*.png
+      - name: Upload stills and editable scene
+        uses: actions/upload-artifact@v4
+        with:
+          name: magnesium-shots-01-02-still-review
+          path: |
+            output/shot01_establishing.png
+            output/shot02_surface_detail.png
+            output/magnesium_shots_01_02.blend
+          if-no-files-found: error
+          retention-days: 7
