@@ -1,0 +1,46 @@
+name: Test Class 10 3D render speed
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/test-class10-3d-preview.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  render_sample:
+    name: Render 12 representative frames
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install Blender and headless graphics dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender xvfb libegl1 libegl-mesa0 libgl1 libglx-mesa0 libgl1-mesa-dri libgbm1 libx11-6 libxext6 libxrender1 libxi6 libxfixes3
+      - name: Build Blender scene
+        env:
+          CLASS10_OUTPUT_DIR: ${{ github.workspace }}/output
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          mkdir -p output sample-frames
+          blender -b -t 2 --python class10-3d/blender/01_magnesium_oxidation.py
+          test -s output/class10_chemistry_pilot.blend
+      - name: Render 12 representative frames and record timing
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          EGL_PLATFORM: "surfaceless"
+        run: |
+          /usr/bin/time -v xvfb-run -a blender -b output/class10_chemistry_pilot.blend -t 2 --python-expr "import bpy, time; s=bpy.context.scene; s.render.image_settings.file_format='PNG'; s.render.image_settings.color_mode='RGBA'; s.render.resolution_percentage=100; frames=[1,24,48,72,96,120,168,192,240,264,280,288]; start=time.time(); [(s.frame_set(f), setattr(s.render,'filepath',f'sample-frames/frame_{f:04d}.png'), bpy.ops.render.render(write_still=True)) for f in frames]; print('SAMPLE_RENDER_SECONDS='+str(round(time.time()-start,2)))"
+          test "$(find sample-frames -maxdepth 1 -name 'frame_*.png' | wc -l)" -eq 12
+      - name: Upload sample frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: class10-render-speed-sample
+          path: sample-frames/frame_*.png
+          if-no-files-found: error
+          retention-days: 7
