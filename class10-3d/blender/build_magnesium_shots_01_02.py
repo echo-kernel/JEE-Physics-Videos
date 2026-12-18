@@ -70,7 +70,7 @@ centres=[]
 for i in range(N):
     t=i/(N-1); x=-1.25+2.5*t
     y=.10*math.sin(t*math.pi*2.0)+.025*math.sin(t*math.pi*7)
-    z=.225+.022*math.sin(t*math.pi*2.7)+.006*math.sin(t*math.pi*9)  # keep the full strip above the ceramic tile
+    z=.1015+.0015*math.sin(t*math.pi*2.7)+.0005*math.sin(t*math.pi*9)  # sit on the ceramic tile without clipping
     centres.append(Vector((x,y,z)))
 verts=[]
 for i,c in enumerate(centres):
@@ -91,8 +91,8 @@ bev=ribbon.modifiers.new("Fine rolled ribbon edges","BEVEL"); bev.width=.004; be
 ribbon.modifiers.new("Ribbon weighted normals","WEIGHTED_NORMAL")
 
 # Forceps enter from frame edge; tapered-looking two stainless arms with dark grips.
-cylinder_between("Forceps arm A",(-1.9,-.36,.34),(-1.02,-.08,.20),.022,stainless)
-cylinder_between("Forceps arm B",(-1.9,-.48,.34),(-1.02,-.13,.20),.022,stainless)
+cylinder_between("Forceps arm A",(-1.9,-.36,.34),(-1.02,-.08,.115),.022,stainless)
+cylinder_between("Forceps arm B",(-1.9,-.48,.34),(-1.02,-.13,.115),.022,stainless)
 cylinder_between("Forceps grip A",(-2.05,-.40,.37),(-1.72,-.35,.32),.033,rubber)
 cylinder_between("Forceps grip B",(-2.05,-.53,.37),(-1.72,-.47,.32),.033,rubber)
 # Small realistic tool hinge.
