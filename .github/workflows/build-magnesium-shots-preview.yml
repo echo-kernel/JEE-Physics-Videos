@@ -1,5 +1,5 @@
 name: Build magnesium shots 01-02 still preview
-# Re-run after camera, exposure and ribbon-clearance corrections.
+# Re-run after ribbon seating and forceps alignment corrections.
 
 on:
   pull_request:
