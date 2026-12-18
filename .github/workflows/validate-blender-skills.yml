@@ -2,6 +2,13 @@ name: Validate Blender Agent Skills
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.gitmodules'
+      - 'vendor/blender-skills'
+      - 'class10-3d/BLENDER-SKILLS.md'
+      - '.github/workflows/validate-blender-skills.yml'
   pull_request:
     branches: [main]
     paths:
