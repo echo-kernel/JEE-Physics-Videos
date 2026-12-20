@@ -21,6 +21,8 @@ scene.render.image_settings.color_mode='RGB'
 scene.render.film_transparent=False
 scene.view_settings.view_transform='AgX'
 scene.render.engine='BLENDER_EEVEE'
+if scene.world is None:
+ scene.world=bpy.data.worlds.new('Dam World')
 scene.world.color=(0.055,0.075,0.11)
 scene.render.image_settings.color_mode='RGB'
 
