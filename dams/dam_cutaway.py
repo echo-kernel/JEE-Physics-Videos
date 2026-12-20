@@ -6,6 +6,22 @@ from pathlib import Path
 import numpy as np
 from manim import *
 
+
+def _point3(point):
+    """Normalize 2D/3D point inputs for Manim CE geometry constructors."""
+    values = list(point)
+    if len(values) == 2:
+        values.append(0.0)
+    if len(values) != 3:
+        raise ValueError(f"Expected a 2D or 3D point, got {point!r}")
+    return values
+
+def line3(start, end, **kwargs):
+    return Line(_point3(start), _point3(end), **kwargs)
+
+def double_arrow3(start, end, **kwargs):
+    return DoubleArrow(_point3(start), _point3(end), **kwargs)
+
 def audio_duration(path, fallback=52.0):
     if not path or not Path(path).is_file():
         return fallback
@@ -46,29 +62,29 @@ class HydroDamCutaway(MovingCameraScene):
         reservoir = Polygon(
             [-7.4,1.4,0],[-1.35,1.4,0],[-1.95,-2.4,0],[-7.4,-2.4,0],
             stroke_width=0, fill_color=C["water"], fill_opacity=.94)
-        waterline = Line([-7.4,1.4,0],[-1.35,1.4,0],color=C["cyan"],stroke_width=3)
+        waterline = line3([-7.4,1.4,0],[-1.35,1.4,0],color=C["cyan"],stroke_width=3)
         tailrace = Rectangle(width=4.8,height=.45,stroke_width=0,fill_color=C["water"],fill_opacity=.9).move_to([5,-2.22,0])
-        tail_line = Line([2.6,-2],[7.4,-2],color=C["cyan"],stroke_width=2.5)
+        tail_line = line3([2.6,-2],[7.4,-2],color=C["cyan"],stroke_width=2.5)
 
         dam = Polygon(
             [-1.35,1.85,0],[-.45,1.85,0],[.8,-2.4,0],[-1.95,-2.4,0],
             color=C["steel"],stroke_width=2,fill_color=C["concrete"],fill_opacity=1)
-        crest = Line([-1.35,1.88],[-.45,1.88],color="#0F172A",stroke_width=6)
+        crest = line3([-1.35,1.88],[-.45,1.88],color="#0F172A",stroke_width=6)
 
         # Separate bypass spillway, visibly distinct from the turbine waterway.
-        spill = Line([-.42,1.55],[.7,-1.95],color=C["cyan"],stroke_width=7,stroke_opacity=0)
+        spill = line3([-.42,1.55],[.7,-1.95],color=C["cyan"],stroke_width=7,stroke_opacity=0)
         spill_gate = Rectangle(width=.14,height=.55,fill_color=C["steel"],fill_opacity=1).move_to([-.52,1.55])
 
         # Intake rack and controllable gate.
         intake = Rectangle(width=.44,height=.66,fill_color=C["water"],fill_opacity=1,stroke_color=C["steel"],stroke_width=2).move_to([-1.62,.35])
         rack = VGroup(*[
-            Line([-1.84,.08+i*.13],[-1.84,.15+i*.13],color=C["white"],stroke_width=2.5)
+            line3([-1.84,.08+i*.13],[-1.84,.15+i*.13],color=C["white"],stroke_width=2.5)
             for i in range(4)])
         gate = Rectangle(width=.1,height=.62,fill_color=C["copper"],fill_opacity=1,stroke_width=0).move_to([-1.42,.35])
 
         # Penstock, turbine runner, shaft and generator are connected in sequence.
-        penstock_shell = Line([-1.4,.35],[1.4,-1.65],color="#334155",stroke_width=28)
-        penstock_water = Line([-1.4,.35],[1.4,-1.65],color=C["water"],stroke_width=17)
+        penstock_shell = line3([-1.4,.35],[1.4,-1.65],color="#334155",stroke_width=28)
+        penstock_water = line3([-1.4,.35],[1.4,-1.65],color=C["water"],stroke_width=17)
         turbine_center = np.array([1.55,-1.65,0])
         turbine_ring = Circle(.46,color=C["steel"],stroke_width=4,fill_color="#0F172A",fill_opacity=1).move_to(turbine_center)
         blades = VGroup(*[
@@ -77,7 +93,7 @@ class HydroDamCutaway(MovingCameraScene):
             .rotate(i*TAU/3).move_to(turbine_center) for i in range(3)])
         turbine_hub = Dot(turbine_center,radius=.11,color=C["white"])
         runner = VGroup(blades,turbine_hub)
-        shaft = Line([1.55,-1.2],[1.55,-.72],color=C["steel"],stroke_width=7)
+        shaft = line3([1.55,-1.2],[1.55,-.72],color=C["steel"],stroke_width=7)
         gen_center = np.array([1.55,-.35,0])
         stator = Circle(.42,color=C["copper"],stroke_width=7,fill_color="#1E293B",fill_opacity=1).move_to(gen_center)
         coils = VGroup(*[
@@ -89,22 +105,22 @@ class HydroDamCutaway(MovingCameraScene):
             Dot(gen_center,radius=.08,color=C["white"]))
         powerhouse = Rectangle(width=2.6,height=2.25,fill_color="#0F172A",fill_opacity=.94,stroke_color=C["edge"],stroke_width=2.5).move_to([2.2,-.88])
         # Put the machinery in front of the powerhouse wall as a cutaway.
-        draft_tube = Line([1.85,-1.85],[2.7,-2.2],color=C["cyan"],stroke_width=11,stroke_opacity=.8)
+        draft_tube = line3([1.85,-1.85],[2.7,-2.2],color=C["cyan"],stroke_width=11,stroke_opacity=.8)
 
         transformer = VGroup(
             Rectangle(width=.72,height=.78,fill_color="#334155",fill_opacity=1,stroke_color=C["steel"],stroke_width=2),
-            *[Line([-.25+i*.12,-.35],[-.25+i*.12,.35],color=C["copper"],stroke_width=2) for i in range(5)]
+            *[line3([-.25+i*.12,-.35],[-.25+i*.12,.35],color=C["copper"],stroke_width=2) for i in range(5)]
         ).move_to([3.9,-1.61])
         pylon_x=5.95
         pylon=VGroup(
-            Line([pylon_x-.38,-2],[pylon_x,1.35],color=C["steel"],stroke_width=3),
-            Line([pylon_x+.38,-2],[pylon_x,1.35],color=C["steel"],stroke_width=3),
-            Line([pylon_x-.8,.8],[pylon_x+.8,.8],color=C["steel"],stroke_width=3),
-            Line([pylon_x-.95,.2],[pylon_x+.95,.2],color=C["steel"],stroke_width=3),
-            Line([pylon_x-.35,-.7],[pylon_x+.35,-.7],color=C["steel"],stroke_width=2))
-        cable1=Line([1.97,-.35],[3.55,-.99],color=C["energy"],stroke_width=3)
-        cable2=Line([4.25,-.99],[pylon_x-.8,.8],color=C["energy"],stroke_width=3)
-        cable3=Line([pylon_x+.8,.8],[7.4,.65],color=C["energy"],stroke_width=3)
+            line3([pylon_x-.38,-2],[pylon_x,1.35],color=C["steel"],stroke_width=3),
+            line3([pylon_x+.38,-2],[pylon_x,1.35],color=C["steel"],stroke_width=3),
+            line3([pylon_x-.8,.8],[pylon_x+.8,.8],color=C["steel"],stroke_width=3),
+            line3([pylon_x-.95,.2],[pylon_x+.95,.2],color=C["steel"],stroke_width=3),
+            line3([pylon_x-.35,-.7],[pylon_x+.35,-.7],color=C["steel"],stroke_width=2))
+        cable1=line3([1.97,-.35],[3.55,-.99],color=C["energy"],stroke_width=3)
+        cable2=line3([4.25,-.99],[pylon_x-.8,.8],color=C["energy"],stroke_width=3)
+        cable3=line3([pylon_x+.8,.8],[7.4,.65],color=C["energy"],stroke_width=3)
 
         # Small flow markers move continuously along the penstock and grid.
         water_dots=VGroup(*[Dot(radius=.055,color=C["cyan"]).move_to(penstock_water.point_from_proportion(i/6)) for i in range(6)])
@@ -148,7 +164,7 @@ class HydroDamCutaway(MovingCameraScene):
         self.play(FadeIn(b),run_time=.8)
         self.wait(holds[0])
 
-        head=DoubleArrow([-3.2,-2.3],[-3.2,1.35],color=C["cyan"],buff=.05)
+        head=double_arrow3([-3.2,-2.3],[-3.2,1.35],color=C["cyan"],buff=.05)
         head_text=Text("HEAD (H)",font_size=18,color=C["cyan"]).next_to(head,LEFT,.12)
         self.play(FadeOut(b),self.camera.frame.animate.scale(.68).move_to([-2.8,-.2]),run_time=1.4)
         b=banner("01  THE RESERVOIR","Water stored at height holds gravitational potential energy")
