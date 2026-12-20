@@ -88,7 +88,10 @@ jobs:
           EGL_PLATFORM: "surfaceless"
         run: |
           xvfb-run -a blender -b output/dam_explainer.blend -t 0 --python-expr "import bpy; s=bpy.context.scene; s.frame_start=${{ matrix.start }}; s.frame_end=${{ matrix.end }}; s.render.filepath='output/frames/frame_'; s.render.image_settings.file_format='PNG'; bpy.ops.render.render(animation=True)"
-          test "$(find output/frames -name 'frame_*.png' | wc -l)" -eq 360
+          expected_frames=$(( ${{ matrix.end }} - ${{ matrix.start }} + 1 ))
+          actual_frames=$(find output/frames -name 'frame_*.png' | wc -l)
+          echo "Expected ${expected_frames} frames; rendered ${actual_frames} frames"
+          test "$actual_frames" -eq "$expected_frames"
       - uses: actions/upload-artifact@v4
         with:
           name: dam-frames-${{ matrix.chunk }}
