@@ -117,10 +117,11 @@ jobs:
           set -euo pipefail
           EXPECTED_CHUNKS="${{ inputs.render_mode == 'full' && '20' || '1' }}"
           LAST_CHUNK=$((EXPECTED_CHUNKS - 1))
-          for i in $(seq -w 0 "$LAST_CHUNK"); do test -s "chunks/dam-part-${i}.mp4"; done
           : > "$RUNNER_TEMP/concat.txt"
-          for i in $(seq -w 0 "$LAST_CHUNK"); do
-            printf "file '%s'\\n" "$PWD/chunks/dam-part-${i}.mp4" >> "$RUNNER_TEMP/concat.txt"
+          for ((i=0; i<EXPECTED_CHUNKS; i++)); do
+            INDEX="$(printf '%02d' "$i")"
+            test -s "chunks/dam-part-${INDEX}.mp4"
+            printf "file '%s'\\n" "$PWD/chunks/dam-part-${INDEX}.mp4" >> "$RUNNER_TEMP/concat.txt"
           done
           ffmpeg -hide_banner -y -f concat -safe 0 -i "$RUNNER_TEMP/concat.txt" -c copy /tmp/hydroelectric-dam-pilot.mp4
           ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,duration -of json /tmp/hydroelectric-dam-pilot.mp4 | tee "$RUNNER_TEMP/video-probe.json"
