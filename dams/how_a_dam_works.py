@@ -30,10 +30,12 @@ DURATION=(audio_seconds(AUDIO) if AUDIO else None) or DEFAULT
 END=max(2,math.ceil(DURATION*FPS))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 s=bpy.context.scene
-engine=os.getenv("DAM_RENDER_ENGINE","BLENDER_EEVEE_NEXT").upper()
+engine=os.getenv("DAM_RENDER_ENGINE","CYCLES_CPU").upper()
 if engine=="CYCLES_CPU":
  s.render.engine="CYCLES";s.cycles.device="CPU";s.cycles.samples=int(os.getenv("DAM_CYCLES_SAMPLES","16"))
  s.cycles.use_denoising=True;s.cycles.denoiser="OPENIMAGEDENOISE";s.cycles.use_adaptive_sampling=True
+ s.cycles.adaptive_threshold=float(os.getenv("DAM_CYCLES_THRESHOLD","0.05"))
+ s.cycles.max_bounces=4;s.cycles.diffuse_bounces=2;s.cycles.glossy_bounces=2;s.cycles.transparent_max_bounces=4
 elif engine in ("BLENDER_EEVEE_NEXT","BLENDER_EEVEE"):
  try:s.render.engine="BLENDER_EEVEE_NEXT"
  except Exception:s.render.engine="BLENDER_EEVEE"
@@ -220,7 +222,7 @@ for side in (-1,1):
 bpy.ops.object.empty_add(type="SPHERE");target=bpy.context.object;target.name="Animated camera focus"
 bpy.ops.object.camera_add(location=(48,-68,42));cam=bpy.context.object;cam.name="Cinematic camera";cam.data.lens=48;s.camera=cam
 tr=cam.constraints.new("TRACK_TO");tr.target=target;tr.track_axis="TRACK_NEGATIVE_Z";tr.up_axis="UP_Y"
-shots=[(1,(48,-68,42),(0,0,9)),(int(END*.18),(36,-54,31),(0,-5,12)),(int(END*.36),(24,-27,22),(5,-7,12)),(int(END*.54),(18,22,12),(5,13,5)),(int(END*.72),(12,22,11),(5,17,5)),(int(END*.88),(30,31,20),(5,25,7)),(END,(43,-52,34),(0,2,10))]
+shots=[(1,(48,-68,42),(0,0,9)),(int(END*.18),(36,-54,31),(0,-5,12)),(int(END*.36),(24,-27,22),(5,-7,12)),(int(END*.54),(5,3,8),(5,13,4)),(int(END*.72),(5,5,7),(5,17,5)),(int(END*.88),(28,35,18),(5,25,7)),(END,(43,-52,34),(0,2,10))]
 for fr,pos,focus in shots:
  cam.location=pos;cam.keyframe_insert(data_path="location",frame=fr);target.location=focus;target.keyframe_insert(data_path="location",frame=fr)
 for ob in (cam,target):
@@ -232,16 +234,8 @@ def area(n,loc,power,size,focus):
  bpy.ops.object.light_add(type="AREA",location=loc);a=bpy.context.object;a.name=n;a.data.energy=power;a.data.shape="DISK";a.data.size=size;a.rotation_euler=(Vector(focus)-a.location).to_track_quat("-Z","Y").to_euler()
 area("Reservoir softbox",(0,-35,32),4200,26,(0,0,8));area("Powerhouse rim",(8,18,22),2800,16,(5,14,5));area("Dam fill",(-25,-8,24),1800,18,(0,0,10))
 s.use_nodes=True;nd=s.node_tree.nodes;nd.clear();rl=nd.new("CompositorNodeRLayers");gl=nd.new("CompositorNodeGlare");gl.glare_type="FOG_GLOW";gl.quality="HIGH";gl.threshold=1.4;gl.size=7;co=nd.new("CompositorNodeComposite");s.node_tree.links.new(rl.outputs["Image"],gl.inputs["Image"]);s.node_tree.links.new(gl.outputs["Image"],co.inputs["Image"])
-# HUDs: safe camera-space placement; constant interpolation and exact non-overlapping windows.
-def hud(text,start,stop,y,size):
- cu=bpy.data.curves.new("HUD font","FONT");cu.body=text;cu.size=size
- ob=bpy.data.objects.new("HUD "+text,cu);bpy.context.collection.objects.link(ob);ob.parent=cam;ob.location=(-8.8,y,-24);ob.data.materials.append(white)
- ob.hide_render=True;ob.keyframe_insert(data_path="hide_render",frame=1);ob.hide_render=False;ob.keyframe_insert(data_path="hide_render",frame=start);ob.hide_render=True;ob.keyframe_insert(data_path="hide_render",frame=min(END,stop+1))
- for fc in ob.animation_data.action.fcurves:
-  for k in fc.keyframe_points:k.interpolation="CONSTANT"
-labels=[(0,.13,"HYDROELECTRIC POWER","From stored water to electricity"),(.13,.27,"01  THE RESERVOIR","Water stored at height contains potential energy"),(.27,.40,"02  CONTROLLED INTAKE","Screens stop debris; gates regulate flow"),(.40,.56,"03  PENSTOCK & TURBINE","Pressure drives water through the runner"),(.56,.70,"04  GENERATOR","Electromagnetic induction produces current"),(.70,.85,"05  POWER TO THE GRID","A transformer raises voltage for transmission"),(.85,1,"06  SPILLWAY SAFETY","Excess water follows a separate bypass route")]
-for a,b,h,sub in labels:
- st=max(1,int(a*END));en=max(st+1,int(b*END));hud(h,st,en,3.3,.55);hud(sub,st,en,2.55,.28)
+# Titles and lower-thirds are intentionally omitted from the 3D scene.
+# They will be composited as clean 2D overlays during post-production.
 # Load optional narration. Actual duration is used above; no fake word-level sync is claimed.
 if AUDIO and Path(AUDIO).is_file():
  try:
