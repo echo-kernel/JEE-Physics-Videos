@@ -147,7 +147,7 @@ for i in range(12):
  ob.keyframe_insert(data_path="location",frame=start);ob.location.y+=1.25;ob.keyframe_insert(data_path="location",frame=stop)
  for fc in ob.animation_data.action.fcurves:
   for k in fc.keyframe_points:k.interpolation="LINEAR"
-  fc.modifiers.new("Looping flow","CYCLES")
+  fc.modifiers.new(type="CYCLES")
 # Transformer bank, pylon crossarms and actual connecting conductors.
 for x in (0,5,10):
  cube("Step-up transformer",(x,23,3),(2.5,2.2,3.5),steel,.15)
@@ -167,7 +167,7 @@ for z in (12,15,18):
   p.keyframe_insert(data_path="location",frame=start);p.location.x=17;p.keyframe_insert(data_path="location",frame=stop)
   for fc in p.animation_data.action.fcurves:
    for k in fc.keyframe_points:k.interpolation="LINEAR"
-   fc.modifiers.new("Equal-speed phase loop","CYCLES")
+   fc.modifiers.new(type="CYCLES")
 # Sparse conifers on the mountain shoulders.
 for side in (-1,1):
  for i in range(90):
