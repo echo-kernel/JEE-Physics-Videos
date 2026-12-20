@@ -92,10 +92,12 @@ cube("Powerhouse left pier",(-4,14,6),(.8,11,8),concrete,.12);cube("Powerhouse r
 for x in (0,5,10):
  pipe("Turbine casing",(x,10,4),(x,14,4),1.45,steel)
  pivot=bpy.data.objects.new("Turbine rotating assembly",None);bpy.context.collection.objects.link(pivot);pivot.location=(x,12.3,4)
- hub=pipe("Turbine hub",(x,12,4),(x,12.65,4),.34,copper);hub.parent=pivot
+ hub=pipe("Turbine hub",(x,12,4),(x,12.65,4),.34,copper);hub.parent=pivot;hub.matrix_parent_inverse=pivot.matrix_world.inverted()
  for j in range(9):
-  a=2*pi*j/9;b=cube("Runner blade",(x+cos(a)*.78,12.32,4+sin(a)*.78),(.95,.18,.22),copper,.07);b.rotation_euler[1]=-a;b.parent=pivot
+  a=2*pi*j/9;b=cube("Runner blade",(x+cos(a)*.78,12.32,4+sin(a)*.78),(.95,.18,.22),copper,.07);b.rotation_euler[1]=-a;b.parent=pivot;b.matrix_parent_inverse=pivot.matrix_world.inverted()
  pivot.rotation_euler=(0,0,0);pivot.keyframe_insert(data_path="rotation_euler",frame=1);pivot.rotation_euler[2]=2*pi*18;pivot.keyframe_insert(data_path="rotation_euler",frame=END)
+ for fc in pivot.animation_data.action.fcurves:
+  for k in fc.keyframe_points:k.interpolation="LINEAR"
  pipe("Drive shaft",(x,12.7,4),(x,16.2,4),.22,steel)
  cube("Generator stator",(x,17.3,5.2),(2.8,2.8,2.7),dark,.25)
  rotor=pipe("Generator rotor",(x,16.5,5.2),(x,18,5.2),.56,copper);rotor.rotation_euler[2]=0;rotor.keyframe_insert(data_path="rotation_euler",frame=1);rotor.rotation_euler[2]=2*pi*18;rotor.keyframe_insert(data_path="rotation_euler",frame=END)
