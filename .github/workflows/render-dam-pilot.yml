@@ -12,8 +12,36 @@ permissions:
   contents: read
 
 jobs:
+  prepare-blender:
+    name: Prepare Blender once
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Restore or download Blender 5.3.1
+        uses: actions/cache@v4
+        id: blender-cache
+        with:
+          path: ${{ runner.temp }}/blender
+          key: blender-5.3.1-linux-x64-v1
+      - name: Download Blender 5.3.1
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/blender"
+          curl --fail --location --retry 12 --retry-all-errors --retry-delay 10 --retry-max-time 600 \
+            --user-agent "Mozilla/5.0 (compatible; DamPilot/1.0)" \
+            "https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz" \
+            --output "$RUNNER_TEMP/blender.tar.xz"
+          tar -xJf "$RUNNER_TEMP/blender.tar.xz" -C "$RUNNER_TEMP/blender"
+          rm "$RUNNER_TEMP/blender.tar.xz"
+      - name: Verify Blender executable
+        run: |
+          BLENDER_BIN="$(find "$RUNNER_TEMP/blender" -type f -name blender -perm -111 | head -n 1)"
+          test -n "$BLENDER_BIN"
+          "$BLENDER_BIN" --version | head -n 2
+
   render-chunk:
     name: Render frames ${{ matrix.shard }}
+    needs: prepare-blender
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     strategy:
@@ -27,31 +55,35 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install Blender runtime dependencies and FFmpeg
+      - name: Restore shared Blender runtime
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/blender
+          key: blender-5.3.1-linux-x64-v1
+
+      - name: Install runtime libraries and FFmpeg
         run: |
+          set -euo pipefail
+          for f in /etc/apt/sources.list.d/*; do
+            if [ -f "$f" ] && grep -q "packages.microsoft.com" "$f"; then sudo rm -f "$f"; fi
+          done
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg libx11-6 libxxf86vm1 libxfixes3 libxi6 libxrender1 libgl1 libegl1 libsm6 libice6 libxkbcommon0 libwayland-client0 libdecor-0-0 libdbus-1-3 libgomp1
 
-      - name: Download Blender 5.3.1
-        run: |
-          curl --fail --location --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 240 \
-            --user-agent "Mozilla/5.0 (compatible; DamPilot/1.0)" \
-            https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz \
-            --output "$RUNNER_TEMP/blender.tar.xz"
-          mkdir -p "$RUNNER_TEMP/blender"
-          tar -xJf "$RUNNER_TEMP/blender.tar.xz" -C "$RUNNER_TEMP/blender"
-          BLENDER_BIN="$(find "$RUNNER_TEMP/blender" -type f -name blender -perm -111 | head -n 1)"
-          test -n "$BLENDER_BIN"
-          echo "BLENDER_EXE=$BLENDER_BIN" >> "$GITHUB_ENV"
-          "$BLENDER_BIN" --version | head -n 2
-
-      - name: Render this 36-frame slice
+      - name: Render this 36-frame slice and encode MP4
         env:
           DAM_CHUNK_INDEX: ${{ matrix.shard }}
         run: |
+          set -euo pipefail
+          BLENDER_BIN="$(find "$RUNNER_TEMP/blender" -type f -name blender -perm -111 | head -n 1)"
+          test -n "$BLENDER_BIN"
           export DAM_FRAME_START=$((DAM_CHUNK_INDEX * 36 + 1))
           export DAM_FRAME_END=$(((DAM_CHUNK_INDEX + 1) * 36))
-          "$BLENDER_EXE" -b --python dams/popsci-pilot/dam_scene.py 2>&1 | tee "$RUNNER_TEMP/dam-render.log"
+          "$BLENDER_BIN" -b --python dams/popsci-pilot/dam_scene.py 2>&1 | tee "$RUNNER_TEMP/dam-render.log"
+          ffmpeg -hide_banner -y -framerate 24 -start_number "$DAM_FRAME_START" \
+            -i "/tmp/dam-frame-$(printf '%02d' "$DAM_CHUNK_INDEX")-%04d.png" \
+            -frames:v 36 -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p \
+            -movflags +faststart "/tmp/dam-part-$(printf '%02d' "$DAM_CHUNK_INDEX").mp4"
           test -s "/tmp/dam-part-$(printf '%02d' "$DAM_CHUNK_INDEX").mp4"
 
       - name: Upload rendered slice
@@ -71,9 +103,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - name: Install FFmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
-
       - name: Download all 20 slices
         uses: actions/download-artifact@v4
         with:
@@ -81,12 +110,10 @@ jobs:
           path: chunks
           merge-multiple: true
 
-      - name: Verify all slices and concatenate in order
+      - name: Verify and assemble MP4
         run: |
           set -euo pipefail
-          for i in $(seq -w 0 19); do
-            test -s "chunks/dam-part-${i}.mp4"
-          done
+          for i in $(seq -w 0 19); do test -s "chunks/dam-part-${i}.mp4"; done
           : > "$RUNNER_TEMP/concat.txt"
           for i in $(seq -w 0 19); do
             printf "file '%s'\\n" "$PWD/chunks/dam-part-${i}.mp4" >> "$RUNNER_TEMP/concat.txt"
