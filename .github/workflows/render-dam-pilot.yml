@@ -48,9 +48,9 @@ jobs:
       - name: Render this 36-frame slice
         env:
           DAM_CHUNK_INDEX: ${{ matrix.shard }}
-          DAM_FRAME_START: ${{ matrix.shard * 36 + 1 }}
-          DAM_FRAME_END: ${{ (matrix.shard + 1) * 36 }}
         run: |
+          export DAM_FRAME_START=$((DAM_CHUNK_INDEX * 36 + 1))
+          export DAM_FRAME_END=$(((DAM_CHUNK_INDEX + 1) * 36))
           "$BLENDER_EXE" -b --python dams/popsci-pilot/dam_scene.py 2>&1 | tee "$RUNNER_TEMP/dam-render.log"
           test -s "/tmp/dam-part-$(printf '%02d' "$DAM_CHUNK_INDEX").mp4"
 
