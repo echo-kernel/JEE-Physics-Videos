@@ -1,3 +1,7 @@
 [submodule "vendor/blender-skills"]
 	path = vendor/blender-skills
 	url = https://github.com/EL4CTEO/blender-skills.git
+
+[submodule "vendor/popsci-3d-explainer"]
+	path = vendor/popsci-3d-explainer
+	url = https://github.com/L-Trunks/popsci-3d-explainer.git
