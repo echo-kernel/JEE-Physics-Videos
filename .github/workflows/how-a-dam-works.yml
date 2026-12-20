@@ -15,12 +15,59 @@ jobs:
     timeout-minutes: 180
     strategy:
       fail-fast: false
+      max-parallel: 50
       matrix:
         include:
-          - { chunk: 1, start: 1, end: 360 }
-          - { chunk: 2, start: 361, end: 720 }
-          - { chunk: 3, start: 721, end: 1080 }
-          - { chunk: 4, start: 1081, end: 1440 }
+          - { chunk: 1, start: 1, end: 28 }
+          - { chunk: 2, start: 29, end: 57 }
+          - { chunk: 3, start: 58, end: 86 }
+          - { chunk: 4, start: 87, end: 115 }
+          - { chunk: 5, start: 116, end: 144 }
+          - { chunk: 6, start: 145, end: 172 }
+          - { chunk: 7, start: 173, end: 201 }
+          - { chunk: 8, start: 202, end: 230 }
+          - { chunk: 9, start: 231, end: 259 }
+          - { chunk: 10, start: 260, end: 288 }
+          - { chunk: 11, start: 289, end: 316 }
+          - { chunk: 12, start: 317, end: 345 }
+          - { chunk: 13, start: 346, end: 374 }
+          - { chunk: 14, start: 375, end: 403 }
+          - { chunk: 15, start: 404, end: 432 }
+          - { chunk: 16, start: 433, end: 460 }
+          - { chunk: 17, start: 461, end: 489 }
+          - { chunk: 18, start: 490, end: 518 }
+          - { chunk: 19, start: 519, end: 547 }
+          - { chunk: 20, start: 548, end: 576 }
+          - { chunk: 21, start: 577, end: 604 }
+          - { chunk: 22, start: 605, end: 633 }
+          - { chunk: 23, start: 634, end: 662 }
+          - { chunk: 24, start: 663, end: 691 }
+          - { chunk: 25, start: 692, end: 720 }
+          - { chunk: 26, start: 721, end: 748 }
+          - { chunk: 27, start: 749, end: 777 }
+          - { chunk: 28, start: 778, end: 806 }
+          - { chunk: 29, start: 807, end: 835 }
+          - { chunk: 30, start: 836, end: 864 }
+          - { chunk: 31, start: 865, end: 892 }
+          - { chunk: 32, start: 893, end: 921 }
+          - { chunk: 33, start: 922, end: 950 }
+          - { chunk: 34, start: 951, end: 979 }
+          - { chunk: 35, start: 980, end: 1008 }
+          - { chunk: 36, start: 1009, end: 1036 }
+          - { chunk: 37, start: 1037, end: 1065 }
+          - { chunk: 38, start: 1066, end: 1094 }
+          - { chunk: 39, start: 1095, end: 1123 }
+          - { chunk: 40, start: 1124, end: 1152 }
+          - { chunk: 41, start: 1153, end: 1180 }
+          - { chunk: 42, start: 1181, end: 1209 }
+          - { chunk: 43, start: 1210, end: 1238 }
+          - { chunk: 44, start: 1239, end: 1267 }
+          - { chunk: 45, start: 1268, end: 1296 }
+          - { chunk: 46, start: 1297, end: 1324 }
+          - { chunk: 47, start: 1325, end: 1353 }
+          - { chunk: 48, start: 1354, end: 1382 }
+          - { chunk: 49, start: 1383, end: 1411 }
+          - { chunk: 50, start: 1412, end: 1440 }
     steps:
       - uses: actions/checkout@v4
       - name: Install Blender
