@@ -206,6 +206,7 @@ if AUDIO and Path(AUDIO).is_file():
   snd=bpy.data.sounds.load(str(Path(AUDIO)),check_existing=True);sp=bpy.data.speakers.new("Hindi narration");sp.sound=snd
   ob=bpy.data.objects.new("Hindi narration",sp);s.collection.objects.link(ob)
  except Exception as e:print("Narration load warning:",e)
+bpy.ops.file.pack_all()
 s.frame_set(1);bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"how_a_dam_works.blend"))
 mode=os.getenv("DAM_RENDER_MODE","preview").lower()
 if mode=="preview":
