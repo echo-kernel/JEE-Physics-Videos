@@ -42,18 +42,26 @@ s.render.resolution_x=1920;s.render.resolution_y=1080;s.render.resolution_percen
 s.render.fps=FPS;s.frame_start=1;s.frame_end=END
 s.render.image_settings.file_format="PNG";s.render.image_settings.color_mode="RGB";s.render.film_transparent=False
 s.view_settings.view_transform="AgX"
-w=bpy.data.worlds.new("Dam cinematic world");s.world=w;w.use_nodes=True
-w.node_tree.nodes["Background"].inputs["Color"].default_value=(.012,.025,.045,1)
-w.node_tree.nodes["Background"].inputs["Strength"].default_value=.35
+w=bpy.data.worlds.new("Dam cinematic atmosphere");s.world=w;w.use_nodes=True
+wn=w.node_tree.nodes;wn.clear()
+bg=wn.new("ShaderNodeBackground");sky=wn.new("ShaderNodeTexSky")
+sky.sky_type="NISHITA";sky.sun_elevation=math.radians(24);sky.sun_rotation=math.radians(135)
+sky.air_density=1.1;sky.dust_density=1.2;sky.ozone_density=1.0
+outw=wn.new("ShaderNodeOutputWorld");w.node_tree.links.new(sky.outputs["Color"],bg.inputs["Color"])
+bg.inputs["Strength"].default_value=.32;w.node_tree.links.new(bg.outputs["Background"],outw.inputs["Surface"])
 def mat(n,c,rough=.65,metal=0,emit=0,bump=0):
  m=bpy.data.materials.new(n);m.diffuse_color=(*c,1);m.use_nodes=True;p=m.node_tree.nodes.get("Principled BSDF")
  p.inputs["Base Color"].default_value=(*c,1);p.inputs["Roughness"].default_value=rough;p.inputs["Metallic"].default_value=metal
  e=p.inputs.get("Emission Color") or p.inputs.get("Emission")
  if e and emit:e.default_value=(*c,1);p.inputs["Emission Strength"].default_value=emit
  if bump:
-  t=m.node_tree.nodes.new("ShaderNodeTexNoise");t.inputs["Scale"].default_value=4;t.inputs["Detail"].default_value=5
-  b=m.node_tree.nodes.new("ShaderNodeBump");b.inputs["Strength"].default_value=bump;b.inputs["Distance"].default_value=.15
-  m.node_tree.links.new(t.outputs["Fac"],b.inputs["Height"]);m.node_tree.links.new(b.outputs["Normal"],p.inputs["Normal"])
+  nodes=m.node_tree.nodes;links=m.node_tree.links
+  tex_fine=nodes.new("ShaderNodeTexNoise");tex_fine.inputs["Scale"].default_value=28;tex_fine.inputs["Detail"].default_value=8;tex_fine.inputs["Roughness"].default_value=.72
+  tex_mid=nodes.new("ShaderNodeTexNoise");tex_mid.inputs["Scale"].default_value=6;tex_mid.inputs["Detail"].default_value=10;tex_mid.inputs["Roughness"].default_value=.78
+  mix=nodes.new("ShaderNodeMixRGB");mix.blend_type="MULTIPLY";mix.inputs[0].default_value=.38
+  links.new(tex_mid.outputs["Fac"],mix.inputs[1]);links.new(tex_fine.outputs["Fac"],mix.inputs[2])
+  b=nodes.new("ShaderNodeBump");b.inputs["Strength"].default_value=min(.42,bump*1.25);b.inputs["Distance"].default_value=.22
+  links.new(mix.outputs["Color"],b.inputs["Height"]);links.new(b.outputs["Normal"],p.inputs["Normal"])
  return m
 concrete=mat("Weathered concrete",(.39,.43,.43),.88,bump=.2);rock=mat("Stratified rock",(.10,.15,.16),.94,bump=.35)
 water=mat("Deep reservoir",(.008,.10,.17),.2,.2);cyan=mat("Moving water",(.015,.42,.58),.18,.1,.25)
@@ -74,16 +82,16 @@ def ball(n,loc,scale,m):
  bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=16,location=loc);o=bpy.context.object;o.name=n;o.scale=scale;o.data.materials.append(m);bpy.ops.object.shade_smooth();return o
 def terrain_height(x,y,side):
  # Shared deterministic surface function: terrain mesh and vegetation use identical height.
- u=max(0.0,min(1.0,(abs(x)-7.0)/34.0))
- ridge=1+(1-u)*(8+14*(.5+.5*sin(y*.13+side)*cos(y*.08)))
- detail=.5*sin(x*.19+side)*cos(y*.17)
+ u=max(0.0,min(1.0,(abs(x)-24.0)/34.0))
+ ridge=1.5+(1-u)*(4.5+6.0*(.5+.5*sin(y*.13+side)*cos(y*.08)))
+ detail=.28*sin(x*.19+side)*cos(y*.17)+.16*sin(y*.37+x*.11)
  return ridge+detail
 def terrain(name,side):
  v=[];f=[];nx,ny=36,48
  for j in range(ny+1):
-  y=-36+72*j/ny
+  y=-42+84*j/ny
   for i in range(nx+1):
-   u=i/nx;x=side*(7+34*u);z=terrain_height(x,y,side)
+   u=i/nx;x=side*(24+34*u);z=terrain_height(x,y,side)
    v.append((x,y,z))
  for j in range(ny):
   for i in range(nx):
@@ -103,6 +111,14 @@ for i in range(N):
  f.extend([(ix(0,0,i),ix(0,0,i+1),ix(0,1,i+1),ix(0,1,i)),(ix(1,0,i+1),ix(1,0,i),ix(1,1,i),ix(1,1,i+1)),(ix(0,1,i),ix(0,1,i+1),ix(1,1,i+1),ix(1,1,i))])
 f.extend([(ix(0,0,0),ix(0,1,0),ix(1,1,0),ix(1,0,0)),(ix(0,0,N),ix(1,0,N),ix(1,1,N),ix(0,1,N))])
 me=bpy.data.meshes.new("Curved concrete wall");me.from_pydata(v,[],f);me.materials.append(concrete);o=bpy.data.objects.new("Hydroelectric dam wall",me);bpy.context.collection.objects.link(o);edge(o,.18)
+# Dam crest access deck, safety parapets and service road markings.
+cube("Dam crest service road",(0,1,22.35),(37.2,3.8,.32),mat("Asphalt",(.075,.085,.085),.92,bump=.16),.08)
+for side_x in (-18.2,18.2):
+ cube("Crest parapet",(side_x,1,23.05),(.22,3.6,1.25),steel,.06)
+ for yy in (-.55,.25,1.05,1.85,2.65):
+  pipe("Parapet railing post",(side_x,yy,23.65),(side_x,yy,24.25),.045,steel)
+ pipe("Crest handrail",(side_x,-.65,24.25),(side_x,2.7,24.25),.055,steel)
+
 cube("Reservoir",(0,-17,12),(32,31,.28),water,.08);cube("Tailrace",(0,23,1.1),(18,34,.22),water,.08)
 # Intake and connected pressure conduit.
 cube("Intake tower",(7,-8,14),(4.2,4.2,14),concrete,.3);cube("Intake mouth",(4.82,-8,12),(.18,2.3,2.2),dark,.03)
@@ -125,7 +141,14 @@ for x in (0,5,10):
  for fc in pivot.animation_data.action.fcurves:
   for k in fc.keyframe_points:k.interpolation="LINEAR"
  pipe("Drive shaft",(x,12.7,4),(x,16.2,4),.22,steel)
- cube("Generator stator",(x,17.3,5.2),(2.8,2.8,2.7),dark,.25)
+ # Hollow stator: two visible steel end rings and an open central bore.
+ bpy.ops.mesh.primitive_torus_add(major_radius=1.02,minor_radius=.16,major_segments=64,minor_segments=12,location=(x,17.3,5.2),rotation=(math.pi/2,0,0))
+ stator_front=bpy.context.object;stator_front.name="Open stator front ring";stator_front.data.materials.append(steel)
+ bpy.ops.mesh.primitive_torus_add(major_radius=1.02,minor_radius=.16,major_segments=64,minor_segments=12,location=(x,18.05,5.2),rotation=(math.pi/2,0,0))
+ stator_back=bpy.context.object;stator_back.name="Open stator rear ring";stator_back.data.materials.append(steel)
+ for ang in range(8):
+  a=2*pi*ang/8
+  pipe("Stator bridge",(x+1.02*cos(a),17.3,5.2+1.02*sin(a)),(x+1.02*cos(a),18.05,5.2+1.02*sin(a)),.085,steel)
  rotor=pipe("Generator rotor",(x,16.5,5.2),(x,18,5.2),.56,copper)
  rotor_axis=bpy.data.objects.new("Generator rotor axis",None);bpy.context.collection.objects.link(rotor_axis)
  rotor_axis.location=(x,17.25,5.2);rotor.parent=rotor_axis;rotor.matrix_parent_inverse=rotor_axis.matrix_world.inverted()
@@ -169,16 +192,23 @@ for z in (12,15,18):
    for k in fc.keyframe_points:k.interpolation="LINEAR"
    fc.modifiers.new(type="CYCLES")
 # Sparse conifers on the mountain shoulders.
+# Irregular multi-tier conifers scattered only on the outer mountain shoulders.
+import random
+rng=random.Random(24017)
 for side in (-1,1):
- for i in range(90):
-  x=side*(11+(i%9)*2.8);y=-30+(i//9)*6;h=1.2+(i%4)*.4
+ for i in range(72):
+  x=side*(28+rng.random()*27);y=rng.uniform(-39,39);h=rng.uniform(2.0,4.8)
   ground=terrain_height(x,y,side)
-  bpy.ops.mesh.primitive_cone_add(vertices=7,radius1=.4,radius2=0,depth=h,location=(x,y,ground+h/2));bpy.context.object.data.materials.append(green)
+  trunk=pipe("Pine trunk",(x,y,ground),(x,y,ground+h*.48),.12,steel)
+  for tier in range(3):
+   th=h*(.48+tier*.17);rad=h*(.23-tier*.035)
+   bpy.ops.mesh.primitive_cone_add(vertices=9,radius1=rad,radius2=.03,depth=h*.48,location=(x,y,ground+th))
+   crown=bpy.context.object;crown.name="Layered pine crown";crown.rotation_euler[2]=rng.uniform(0,2*pi);crown.data.materials.append(green)
 # Animated camera target prevents the camera from drifting off subject.
 bpy.ops.object.empty_add(type="SPHERE");target=bpy.context.object;target.name="Animated camera focus"
 bpy.ops.object.camera_add(location=(48,-68,42));cam=bpy.context.object;cam.name="Cinematic camera";cam.data.lens=48;s.camera=cam
 tr=cam.constraints.new("TRACK_TO");tr.target=target;tr.track_axis="TRACK_NEGATIVE_Z";tr.up_axis="UP_Y"
-shots=[(1,(48,-68,42),(0,0,9)),(int(END*.18),(34,-48,29),(0,-5,12)),(int(END*.36),(20,-25,20),(5,-7,12)),(int(END*.54),(21,5,13),(5,13,5)),(int(END*.72),(11,12,9),(5,17,5)),(int(END*.88),(28,32,18),(5,25,7)),(END,(43,7,30),(0,4,10))]
+shots=[(1,(48,-68,42),(0,0,9)),(int(END*.18),(36,-54,31),(0,-5,12)),(int(END*.36),(24,-27,22),(5,-7,12)),(int(END*.54),(18,4,12),(5,13,5)),(int(END*.72),(12,10,10),(5,17,5)),(int(END*.88),(30,31,20),(5,25,7)),(END,(43,-52,34),(0,2,10))]
 for fr,pos,focus in shots:
  cam.location=pos;cam.keyframe_insert(data_path="location",frame=fr);target.location=focus;target.keyframe_insert(data_path="location",frame=fr)
 for ob in (cam,target):
