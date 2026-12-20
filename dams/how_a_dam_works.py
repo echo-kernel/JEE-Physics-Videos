@@ -65,7 +65,7 @@ def mat(n,c,rough=.65,metal=0,emit=0,bump=0):
  return m
 concrete=mat("Weathered concrete",(.39,.43,.43),.88,bump=.2);rock=mat("Stratified rock",(.10,.15,.16),.94,bump=.35)
 water=mat("Deep reservoir",(.008,.10,.17),.2,.2);cyan=mat("Moving water",(.015,.42,.58),.18,.1,.25)
-steel=mat("Brushed steel",(.22,.31,.36),.27,.82);copper=mat("Copper alloy",(.66,.25,.075),.3,.72)
+steel=mat("Brushed steel",(.22,.31,.36),.27,.82);bark=mat("Pine bark",(.105,.047,.022),.96,0,bump=.12);copper=mat("Copper alloy",(.66,.25,.075),.3,.72)
 dark=mat("Powerhouse interior",(.012,.025,.032),.5,.3);energy=mat("Electric energy",(.12,.82,.62),.25,.2,2)
 white=mat("HUD white",(.9,.96,1),.3,0,.5);green=mat("Alpine vegetation",(.035,.105,.07),.9,bump=.2)
 def edge(o,v=.1):
@@ -99,25 +99,37 @@ def terrain(name,side):
  me=bpy.data.meshes.new(name);me.from_pydata(v,[],f);me.materials.append(rock);o=bpy.data.objects.new(name,me);bpy.context.collection.objects.link(o)
  for p in me.polygons:p.use_smooth=True
  o.modifiers.new("Rock thickness","SOLIDIFY").thickness=3;o.modifiers.new("Terrain smoothing","SUBSURF").levels=1
-terrain("Left mountain", -1);terrain("Right mountain",1);cube("Valley floor",(0,0,-1),(18,78,2),rock,.3)
+terrain("Left mountain", -1);terrain("Right mountain",1);cube("Valley floor",(0,0,-1),(52,84,2),rock,.3)
 # Thick curved arch/gravity dam mesh.
-N=64;v=[];f=[]
+N=80;v=[];f=[]
 for yo in (-1.8,1.8):
  for z in (0,22):
   for i in range(N+1):
-   x=-19+38*i/N;v.append((x,1+.018*x*x+yo,z))
+   x=-26+52*i/N;v.append((x,1+.018*x*x+yo,z))
 ix=lambda side,lev,i:side*2*(N+1)+lev*(N+1)+i
 for i in range(N):
  f.extend([(ix(0,0,i),ix(0,0,i+1),ix(0,1,i+1),ix(0,1,i)),(ix(1,0,i+1),ix(1,0,i),ix(1,1,i),ix(1,1,i+1)),(ix(0,1,i),ix(0,1,i+1),ix(1,1,i+1),ix(1,1,i))])
 f.extend([(ix(0,0,0),ix(0,1,0),ix(1,1,0),ix(1,0,0)),(ix(0,0,N),ix(1,0,N),ix(1,1,N),ix(0,1,N))])
 me=bpy.data.meshes.new("Curved concrete wall");me.from_pydata(v,[],f);me.materials.append(concrete);o=bpy.data.objects.new("Hydroelectric dam wall",me);bpy.context.collection.objects.link(o);edge(o,.18)
-# Dam crest access deck, safety parapets and service road markings.
-cube("Dam crest service road",(0,1,22.35),(37.2,3.8,.32),mat("Asphalt",(.075,.085,.085),.92,bump=.16),.08)
-for side_x in (-18.2,18.2):
- cube("Crest parapet",(side_x,1,23.05),(.22,3.6,1.25),steel,.06)
- for yy in (-.55,.25,1.05,1.85,2.65):
-  pipe("Parapet railing post",(side_x,yy,23.65),(side_x,yy,24.25),.045,steel)
- pipe("Crest handrail",(side_x,-.65,24.25),(side_x,2.7,24.25),.055,steel)
+# Curved crest service deck follows the dam wall centreline at every x.
+road_v=[];road_f=[]
+for i in range(N+1):
+ x=-26+52*i/N;yc=1+.018*x*x
+ road_v.extend([(x,yc-2.15,22.18),(x,yc+2.15,22.18),(x,yc-2.15,22.52),(x,yc+2.15,22.52)])
+ if i:
+  a=(i-1)*4;b=i*4
+  road_f.extend([(a,b,b+1,a+1),(a+2,a+3,b+3,b+2),(a,a+2,b+2,b),(a+1,b+1,b+3,a+3)])
+road_mesh=bpy.data.meshes.new("Curved crest roadway");road_mesh.from_pydata(road_v,[],road_f);road_mesh.materials.append(mat("Asphalt",(.075,.085,.085),.92,bump=.16))
+road_obj=bpy.data.objects.new("Dam crest curved service road",road_mesh);bpy.context.collection.objects.link(road_obj);edge(road_obj,.06)
+# Guardrail posts and rails trace the curved crest rather than crossing it in a straight line.
+for side_y in (-1.9,1.9):
+ for i in range(0,N+1,4):
+  x=-26+52*i/N;yc=1+.018*x*x+side_y
+  pipe("Crest railing post",(x,yc,22.5),(x,yc,23.65),.045,steel)
+ for i in range(N):
+  x1=-26+52*i/N;x2=-26+52*(i+1)/N
+  y1=1+.018*x1*x1+side_y;y2=1+.018*x2*x2+side_y
+  pipe("Curved crest handrail",(x1,y1,23.65),(x2,y2,23.65),.055,steel)
 
 cube("Reservoir",(0,-17,12),(32,31,.28),water,.08);cube("Tailrace",(0,23,1.1),(18,34,.22),water,.08)
 # Intake and connected pressure conduit.
@@ -199,7 +211,7 @@ for side in (-1,1):
  for i in range(72):
   x=side*(28+rng.random()*27);y=rng.uniform(-39,39);h=rng.uniform(2.0,4.8)
   ground=terrain_height(x,y,side)
-  trunk=pipe("Pine trunk",(x,y,ground),(x,y,ground+h*.48),.12,steel)
+  trunk=pipe("Pine trunk",(x,y,ground),(x,y,ground+h*.48),.12,bark)
   for tier in range(3):
    th=h*(.48+tier*.17);rad=h*(.23-tier*.035)
    bpy.ops.mesh.primitive_cone_add(vertices=9,radius1=rad,radius2=.03,depth=h*.48,location=(x,y,ground+th))
@@ -208,7 +220,7 @@ for side in (-1,1):
 bpy.ops.object.empty_add(type="SPHERE");target=bpy.context.object;target.name="Animated camera focus"
 bpy.ops.object.camera_add(location=(48,-68,42));cam=bpy.context.object;cam.name="Cinematic camera";cam.data.lens=48;s.camera=cam
 tr=cam.constraints.new("TRACK_TO");tr.target=target;tr.track_axis="TRACK_NEGATIVE_Z";tr.up_axis="UP_Y"
-shots=[(1,(48,-68,42),(0,0,9)),(int(END*.18),(36,-54,31),(0,-5,12)),(int(END*.36),(24,-27,22),(5,-7,12)),(int(END*.54),(18,4,12),(5,13,5)),(int(END*.72),(12,10,10),(5,17,5)),(int(END*.88),(30,31,20),(5,25,7)),(END,(43,-52,34),(0,2,10))]
+shots=[(1,(48,-68,42),(0,0,9)),(int(END*.18),(36,-54,31),(0,-5,12)),(int(END*.36),(24,-27,22),(5,-7,12)),(int(END*.54),(18,22,12),(5,13,5)),(int(END*.72),(12,22,11),(5,17,5)),(int(END*.88),(30,31,20),(5,25,7)),(END,(43,-52,34),(0,2,10))]
 for fr,pos,focus in shots:
  cam.location=pos;cam.keyframe_insert(data_path="location",frame=fr);target.location=focus;target.keyframe_insert(data_path="location",frame=fr)
 for ob in (cam,target):
