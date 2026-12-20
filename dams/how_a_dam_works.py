@@ -127,8 +127,12 @@ for x in (0,5,10):
  pipe("Drive shaft",(x,12.7,4),(x,16.2,4),.22,steel)
  cube("Generator stator",(x,17.3,5.2),(2.8,2.8,2.7),dark,.25)
  rotor=pipe("Generator rotor",(x,16.5,5.2),(x,18,5.2),.56,copper)
- # Generator shaft is also aligned to Y.
- rotor.rotation_euler[1]=0;rotor.keyframe_insert(data_path="rotation_euler",frame=1);rotor.rotation_euler[1]=2*pi*18;rotor.keyframe_insert(data_path="rotation_euler",frame=END)
+ rotor_axis=bpy.data.objects.new("Generator rotor axis",None);bpy.context.collection.objects.link(rotor_axis)
+ rotor_axis.location=(x,17.25,5.2);rotor.parent=rotor_axis;rotor.matrix_parent_inverse=rotor_axis.matrix_world.inverted()
+ rotor_axis.rotation_euler=(0,0,0);rotor_axis.keyframe_insert(data_path="rotation_euler",frame=1)
+ rotor_axis.rotation_euler[1]=2*pi*18;rotor_axis.keyframe_insert(data_path="rotation_euler",frame=END)
+ for fc in rotor_axis.animation_data.action.fcurves:
+  for k in fc.keyframe_points:k.interpolation="LINEAR"
  for j in range(12):
   a=2*pi*j/12;ball("Stator winding",(x+1.05*cos(a),17.3,5.2+1.05*sin(a)),(.14,.16,.16),copper)
 pipe("Draft tube",(5,14,3.5),(5,21,1.3),.72,steel)
