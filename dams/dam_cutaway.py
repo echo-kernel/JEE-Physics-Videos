@@ -73,14 +73,14 @@ class HydroDamCutaway(MovingCameraScene):
 
         # Separate bypass spillway, visibly distinct from the turbine waterway.
         spill = line3([-.42,1.55],[.7,-1.95],color=C["cyan"],stroke_width=7,stroke_opacity=0)
-        spill_gate = Rectangle(width=.14,height=.55,fill_color=C["steel"],fill_opacity=1).move_to([-.52,1.55])
+        spill_gate = Rectangle(width=.14,height=.55,fill_color=C["steel"],fill_opacity=1).move_to([-.52,1.55,0])
 
         # Intake rack and controllable gate.
-        intake = Rectangle(width=.44,height=.66,fill_color=C["water"],fill_opacity=1,stroke_color=C["steel"],stroke_width=2).move_to([-1.62,.35])
+        intake = Rectangle(width=.44,height=.66,fill_color=C["water"],fill_opacity=1,stroke_color=C["steel"],stroke_width=2).move_to([-1.62,.35,0])
         rack = VGroup(*[
             line3([-1.84,.08+i*.13],[-1.84,.15+i*.13],color=C["white"],stroke_width=2.5)
             for i in range(4)])
-        gate = Rectangle(width=.1,height=.62,fill_color=C["copper"],fill_opacity=1,stroke_width=0).move_to([-1.42,.35])
+        gate = Rectangle(width=.1,height=.62,fill_color=C["copper"],fill_opacity=1,stroke_width=0).move_to([-1.42,.35,0])
 
         # Penstock, turbine runner, shaft and generator are connected in sequence.
         penstock_shell = line3([-1.4,.35],[1.4,-1.65],color="#334155",stroke_width=28)
@@ -103,14 +103,14 @@ class HydroDamCutaway(MovingCameraScene):
             Rectangle(width=.48,height=.13,fill_color=C["energy"],fill_opacity=1,stroke_width=0).move_to(gen_center),
             Rectangle(width=.13,height=.48,fill_color=C["energy"],fill_opacity=1,stroke_width=0).move_to(gen_center),
             Dot(gen_center,radius=.08,color=C["white"]))
-        powerhouse = Rectangle(width=2.6,height=2.25,fill_color="#0F172A",fill_opacity=.94,stroke_color=C["edge"],stroke_width=2.5).move_to([2.2,-.88])
+        powerhouse = Rectangle(width=2.6,height=2.25,fill_color="#0F172A",fill_opacity=.94,stroke_color=C["edge"],stroke_width=2.5).move_to([2.2,-.88,0])
         # Put the machinery in front of the powerhouse wall as a cutaway.
         draft_tube = line3([1.85,-1.85],[2.7,-2.2],color=C["cyan"],stroke_width=11,stroke_opacity=.8)
 
         transformer = VGroup(
             Rectangle(width=.72,height=.78,fill_color="#334155",fill_opacity=1,stroke_color=C["steel"],stroke_width=2),
             *[line3([-.25+i*.12,-.35],[-.25+i*.12,.35],color=C["copper"],stroke_width=2) for i in range(5)]
-        ).move_to([3.9,-1.61])
+        ).move_to([3.9,-1.61,0])
         pylon_x=5.95
         pylon=VGroup(
             line3([pylon_x-.38,-2],[pylon_x,1.35],color=C["steel"],stroke_width=3),
@@ -166,32 +166,32 @@ class HydroDamCutaway(MovingCameraScene):
 
         head=double_arrow3([-3.2,-2.3],[-3.2,1.35],color=C["cyan"],buff=.05)
         head_text=Text("HEAD (H)",font_size=18,color=C["cyan"]).next_to(head,LEFT,.12)
-        self.play(FadeOut(b),self.camera.frame.animate.scale(.68).move_to([-2.8,-.2]),run_time=1.4)
+        self.play(FadeOut(b),self.camera.frame.animate.scale(.68).move_to([-2.8,-.2,0]),run_time=1.4)
         b=banner("01  THE RESERVOIR","Water stored at height holds gravitational potential energy")
         self.play(FadeIn(b),GrowArrow(head),FadeIn(head_text),run_time=.9)
         self.wait(holds[1])
 
         self.play(FadeOut(b),FadeOut(head),FadeOut(head_text),
-                  self.camera.frame.animate.scale(.62/.68).move_to([-1.25,.25]),
+                  self.camera.frame.animate.scale(.62/.68).move_to([-1.25,.25,0]),
                   gate.animate.shift(UP*.28),run_time=1.3)
         b=banner("02  CONTROLLED INTAKE","Trash racks block debris; gates regulate the flow")
         self.play(FadeIn(b),run_time=.7)
         self.wait(holds[2])
 
-        self.play(FadeOut(b),self.camera.frame.animate.scale(1.15/.62).move_to([1.3,-1.05]),run_time=1.4)
+        self.play(FadeOut(b),self.camera.frame.animate.scale(1.15/.62).move_to([1.3,-1.05,0]),run_time=1.4)
         b=banner("03  PENSTOCK & TURBINE","Pressurised water turns the turbine runner")
         self.play(FadeIn(b),run_time=.7)
         self.wait(holds[3])
 
         mag=Circle(.53,color=C["energy"],stroke_width=3).move_to(gen_center)
-        self.play(FadeOut(b),self.camera.frame.animate.scale(.78/1.15).move_to([1.75,-.45]),run_time=1.2)
+        self.play(FadeOut(b),self.camera.frame.animate.scale(.78/1.15).move_to([1.75,-.45,0]),run_time=1.2)
         b=banner("04  THE GENERATOR","A rotating magnetic field induces current in stator coils")
         self.play(FadeIn(b),Create(mag),run_time=.8)
         self.play(mag.animate.scale(1.35).set_stroke(opacity=0),run_time=.8)
         self.wait(holds[4])
 
         tx=Text("STEP-UP TRANSFORMER",font_size=15,color=C["energy"]).next_to(transformer,UP,.12)
-        self.play(FadeOut(b),self.camera.frame.animate.scale(1.48/.78).move_to([4.6,-.35]),run_time=1.4)
+        self.play(FadeOut(b),self.camera.frame.animate.scale(1.48/.78).move_to([4.6,-.35,0]),run_time=1.4)
         b=banner("05  POWER TO THE GRID","The transformer raises voltage for efficient transmission")
         self.play(FadeIn(b),FadeIn(tx),run_time=.8)
         self.wait(holds[5])
