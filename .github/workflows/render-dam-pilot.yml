@@ -1,4 +1,4 @@
-name: Render 30-second hydroelectric dam pilot
+name: Render 30-second hydroelectric dam pilot (20-way parallel)
 
 on:
   pull_request:
@@ -12,9 +12,15 @@ permissions:
   contents: read
 
 jobs:
-  render-pilot:
+  render-chunk:
+    name: Render frames ${{ matrix.shard }}
     runs-on: ubuntu-24.04
     timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     steps:
       - name: Checkout project and pinned submodules
         uses: actions/checkout@v4
@@ -39,21 +45,66 @@ jobs:
           echo "BLENDER_EXE=$BLENDER_BIN" >> "$GITHUB_ENV"
           "$BLENDER_BIN" --version | head -n 2
 
-      - name: Render 30-second 1080p dam pilot
+      - name: Render this 36-frame slice
+        env:
+          DAM_CHUNK_INDEX: ${{ matrix.shard }}
+          DAM_FRAME_START: ${{ matrix.shard * 36 + 1 }}
+          DAM_FRAME_END: ${{ (matrix.shard + 1) * 36 }}
         run: |
           "$BLENDER_EXE" -b --python dams/popsci-pilot/dam_scene.py 2>&1 | tee "$RUNNER_TEMP/dam-render.log"
-          test -s /tmp/hydroelectric-dam-pilot.mp4
+          test -s "/tmp/dam-part-$(printf '%02d' "$DAM_CHUNK_INDEX").mp4"
+
+      - name: Upload rendered slice
+        uses: actions/upload-artifact@v4
+        with:
+          name: dam-part-${{ matrix.shard }}
+          path: |
+            /tmp/dam-part-*.mp4
+            /tmp/hydroelectric-dam-pilot.blend
+            ${{ runner.temp }}/dam-render.log
+          if-no-files-found: warn
+          retention-days: 7
+
+  assemble:
+    name: Assemble final 1080p pilot
+    needs: render-chunk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Download all 20 slices
+        uses: actions/download-artifact@v4
+        with:
+          pattern: dam-part-*
+          path: chunks
+          merge-multiple: true
+
+      - name: Verify all slices and concatenate in order
+        run: |
+          set -euo pipefail
+          for i in $(seq -w 0 19); do
+            test -s "chunks/dam-part-${i}.mp4"
+          done
+          : > "$RUNNER_TEMP/concat.txt"
+          for i in $(seq -w 0 19); do
+            printf "file '%s'\\n" "$PWD/chunks/dam-part-${i}.mp4" >> "$RUNNER_TEMP/concat.txt"
+          done
+          ffmpeg -hide_banner -y -f concat -safe 0 -i "$RUNNER_TEMP/concat.txt" -c copy /tmp/hydroelectric-dam-pilot.mp4
           ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,duration -of json /tmp/hydroelectric-dam-pilot.mp4 | tee "$RUNNER_TEMP/video-probe.json"
           grep -q '"width": 1920' "$RUNNER_TEMP/video-probe.json"
           grep -q '"height": 1080' "$RUNNER_TEMP/video-probe.json"
 
-      - name: Upload pilot video and Blender scene
+      - name: Upload assembled pilot
         uses: actions/upload-artifact@v4
         with:
           name: hydroelectric-dam-30s-pilot
           path: |
             /tmp/hydroelectric-dam-pilot.mp4
-            /tmp/hydroelectric-dam-pilot.blend
+            chunks/dam-part-00.mp4
+            chunks/dam-part-19.mp4
+            chunks/hydroelectric-dam-pilot.blend
             ${{ runner.temp }}/video-probe.json
-            ${{ runner.temp }}/dam-render.log
+          if-no-files-found: warn
           retention-days: 7
