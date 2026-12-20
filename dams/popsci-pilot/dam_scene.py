@@ -7,7 +7,7 @@ from pathlib import Path
 random.seed(23)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
-scene.render.engine='BLENDER_EEVEE_NEXT'
+scene.render.engine='BLENDER_EEVEE'
 scene.render.resolution_x=1920
 scene.render.resolution_y=1080
 scene.render.resolution_percentage=100
@@ -22,7 +22,7 @@ scene.render.filepath='/tmp/hydroelectric-dam-pilot.mp4'
 scene.render.image_settings.color_mode='RGB'
 scene.render.film_transparent=False
 scene.view_settings.view_transform='AgX'
-scene.render.engine='BLENDER_EEVEE_NEXT'
+scene.render.engine='BLENDER_EEVEE'
 scene.world.color=(0.055,0.075,0.11)
 scene.render.image_settings.color_mode='RGB'
 
