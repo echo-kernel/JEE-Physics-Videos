@@ -17,7 +17,7 @@ jobs:
       - name: Install Blender, FFmpeg and Hindi TTS
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg espeak-ng
+          sudo apt-get install -y blender ffmpeg espeak-ng xvfb
           python -m pip install --upgrade pip
           pip install piper-tts
       - name: Generate Hindi narration
@@ -31,7 +31,7 @@ jobs:
           DAM_OUTPUT_DIR: output
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
-          blender -b -t 2 --python dams/how_a_dam_works.py
+          blender -b -t 0 --python dams/how_a_dam_works.py
           test -s output/dam_explainer.blend
       - name: Render 60-second 1080p animation
         env:
@@ -39,11 +39,11 @@ jobs:
           EGL_PLATFORM: "surfaceless"
         run: |
           mkdir -p output/frames
-          xvfb-run -a blender -b output/dam_explainer.blend -t 2 --python-expr "import bpy; s=bpy.context.scene; s.render.filepath='output/frames/frame_'; s.render.image_settings.file_format='PNG'; bpy.ops.render.render(animation=True)"
+          xvfb-run -a blender -b output/dam_explainer.blend -t 0 --python-expr "import bpy; s=bpy.context.scene; s.render.filepath='output/frames/frame_'; s.render.image_settings.file_format='PNG'; bpy.ops.render.render(animation=True)"
           test "$(find output/frames -name 'frame_*.png' | wc -l)" -eq 1440
       - name: Assemble and validate video
         run: |
-          ffmpeg -y -framerate 24 -i output/frames/frame_%04d.png -i output/narration.wav -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart output/How-a-Dam-Works-Hindi.mp4
+          ffmpeg -y -framerate 24 -i output/frames/frame_%04d.png -i output/narration.wav -c:v libx264 -preset ultrafast -crf 21 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart output/How-a-Dam-Works-Hindi.mp4
           ffprobe -v error -show_entries stream=width,height -show_entries format=duration -of default=noprint_wrappers=1 output/How-a-Dam-Works-Hindi.mp4
           test -s output/How-a-Dam-Works-Hindi.mp4
       - uses: actions/upload-artifact@v4
