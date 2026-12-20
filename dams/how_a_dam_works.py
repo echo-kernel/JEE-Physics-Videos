@@ -30,8 +30,14 @@ DURATION=(audio_seconds(AUDIO) if AUDIO else None) or DEFAULT
 END=max(2,math.ceil(DURATION*FPS))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 s=bpy.context.scene
-try:s.render.engine="BLENDER_EEVEE_NEXT"
-except Exception:s.render.engine="BLENDER_EEVEE"
+engine=os.getenv("DAM_RENDER_ENGINE","BLENDER_EEVEE_NEXT").upper()
+if engine=="CYCLES_CPU":
+ s.render.engine="CYCLES";s.cycles.device="CPU";s.cycles.samples=int(os.getenv("DAM_CYCLES_SAMPLES","16"))
+ s.cycles.use_denoising=True;s.cycles.use_adaptive_sampling=True
+elif engine in ("BLENDER_EEVEE_NEXT","BLENDER_EEVEE"):
+ try:s.render.engine="BLENDER_EEVEE_NEXT"
+ except Exception:s.render.engine="BLENDER_EEVEE"
+else: raise ValueError("DAM_RENDER_ENGINE must be BLENDER_EEVEE_NEXT or CYCLES_CPU")
 s.render.resolution_x=1920;s.render.resolution_y=1080;s.render.resolution_percentage=int(os.getenv("DAM_RESOLUTION_PERCENT","100"))
 s.render.fps=FPS;s.frame_start=1;s.frame_end=END
 s.render.image_settings.file_format="PNG";s.render.image_settings.color_mode="RGB";s.render.film_transparent=False
