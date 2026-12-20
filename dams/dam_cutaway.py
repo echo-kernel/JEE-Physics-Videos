@@ -47,7 +47,7 @@ class HydroDamCutaway(MovingCameraScene):
             [-7.4,1.4,0],[-1.35,1.4,0],[-1.95,-2.4,0],[-7.4,-2.4,0],
             stroke_width=0, fill_color=C["water"], fill_opacity=.94)
         waterline = Line([-7.4,1.4,0],[-1.35,1.4,0],color=C["cyan"],stroke_width=3)
-        tailrace = Rectangle(4.8,.45,stroke_width=0,fill_color=C["water"],fill_opacity=.9).move_to([5,-2.22,0])
+        tailrace = Rectangle(width=4.8,height=.45,stroke_width=0,fill_color=C["water"],fill_opacity=.9).move_to([5,-2.22,0])
         tail_line = Line([2.6,-2],[7.4,-2],color=C["cyan"],stroke_width=2.5)
 
         dam = Polygon(
@@ -57,14 +57,14 @@ class HydroDamCutaway(MovingCameraScene):
 
         # Separate bypass spillway, visibly distinct from the turbine waterway.
         spill = Line([-.42,1.55],[.7,-1.95],color=C["cyan"],stroke_width=7,stroke_opacity=0)
-        spill_gate = Rectangle(.14,.55,fill_color=C["steel"],fill_opacity=1).move_to([-.52,1.55])
+        spill_gate = Rectangle(width=.14,height=.55,fill_color=C["steel"],fill_opacity=1).move_to([-.52,1.55])
 
         # Intake rack and controllable gate.
-        intake = Rectangle(.44,.66,fill_color=C["water"],fill_opacity=1,stroke_color=C["steel"],stroke_width=2).move_to([-1.62,.35])
+        intake = Rectangle(width=.44,height=.66,fill_color=C["water"],fill_opacity=1,stroke_color=C["steel"],stroke_width=2).move_to([-1.62,.35])
         rack = VGroup(*[
             Line([-1.84,.08+i*.13],[-1.84,.15+i*.13],color=C["white"],stroke_width=2.5)
             for i in range(4)])
-        gate = Rectangle(.1,.62,fill_color=C["copper"],fill_opacity=1,stroke_width=0).move_to([-1.42,.35])
+        gate = Rectangle(width=.1,height=.62,fill_color=C["copper"],fill_opacity=1,stroke_width=0).move_to([-1.42,.35])
 
         # Penstock, turbine runner, shaft and generator are connected in sequence.
         penstock_shell = Line([-1.4,.35],[1.4,-1.65],color="#334155",stroke_width=28)
@@ -84,15 +84,15 @@ class HydroDamCutaway(MovingCameraScene):
             Arc(radius=.30,start_angle=i*PI/2,angle=PI/2,color=C["copper"],stroke_width=5).move_to(gen_center)
             for i in range(4)])
         rotor = VGroup(
-            Rectangle(.48,.13,fill_color=C["energy"],fill_opacity=1,stroke_width=0).move_to(gen_center),
-            Rectangle(.13,.48,fill_color=C["energy"],fill_opacity=1,stroke_width=0).move_to(gen_center),
+            Rectangle(width=.48,height=.13,fill_color=C["energy"],fill_opacity=1,stroke_width=0).move_to(gen_center),
+            Rectangle(width=.13,height=.48,fill_color=C["energy"],fill_opacity=1,stroke_width=0).move_to(gen_center),
             Dot(gen_center,radius=.08,color=C["white"]))
-        powerhouse = Rectangle(2.6,2.25,fill_color="#0F172A",fill_opacity=.94,stroke_color=C["edge"],stroke_width=2.5).move_to([2.2,-.88])
+        powerhouse = Rectangle(width=2.6,height=2.25,fill_color="#0F172A",fill_opacity=.94,stroke_color=C["edge"],stroke_width=2.5).move_to([2.2,-.88])
         # Put the machinery in front of the powerhouse wall as a cutaway.
         draft_tube = Line([1.85,-1.85],[2.7,-2.2],color=C["cyan"],stroke_width=11,stroke_opacity=.8)
 
         transformer = VGroup(
-            Rectangle(.72,.78,fill_color="#334155",fill_opacity=1,stroke_color=C["steel"],stroke_width=2),
+            Rectangle(width=.72,height=.78,fill_color="#334155",fill_opacity=1,stroke_color=C["steel"],stroke_width=2),
             *[Line([-.25+i*.12,-.35],[-.25+i*.12,.35],color=C["copper"],stroke_width=2) for i in range(5)]
         ).move_to([3.9,-1.61])
         pylon_x=5.95
