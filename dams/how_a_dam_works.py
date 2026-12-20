@@ -2,18 +2,31 @@
 Blender 3.6+; preview mode renders representative frames. Full rendering is explicit.
 Set DAM_NARRATION_AUDIO to a WAV to derive the timeline duration from the actual voiceover.
 """
-import bpy, math, os, wave
+import bpy, math, os, wave, subprocess
 from pathlib import Path
 from mathutils import Vector
 from math import sin, cos, pi
 OUT=Path(os.environ.get("DAM_OUTPUT_DIR","output")); OUT.mkdir(parents=True,exist_ok=True)
 FPS=int(os.environ.get("DAM_FPS","30")); DEFAULT=float(os.environ.get("DAM_DEFAULT_DURATION","90"))
 AUDIO=os.environ.get("DAM_NARRATION_AUDIO","")
-def wav_seconds(p):
+def audio_seconds(p):
+    if not p or not Path(p).is_file(): return None
     try:
-        with wave.open(p,"rb") as w:return w.getnframes()/w.getframerate()
-    except Exception:return None
-DURATION=(wav_seconds(AUDIO) if AUDIO and Path(AUDIO).is_file() else None) or DEFAULT
+        with wave.open(p,"rb") as w: return w.getnframes()/w.getframerate()
+    except (wave.Error, EOFError):
+        pass
+    # ffprobe supports MP3/M4A/AAC/OGG and other common formats when installed.
+    try:
+        result=subprocess.run(
+            ["ffprobe","-v","error","-show_entries","format=duration",
+             "-of","default=noprint_wrappers=1:nokey=1",str(p)],
+            check=True,capture_output=True,text=True,timeout=20)
+        seconds=float(result.stdout.strip())
+        return seconds if seconds > 0 else None
+    except (FileNotFoundError, subprocess.SubprocessError, ValueError):
+        print("Audio duration unavailable; install ffmpeg/ffprobe or provide a valid WAV. Using default duration.")
+        return None
+DURATION=(audio_seconds(AUDIO) if AUDIO else None) or DEFAULT
 END=max(2,math.ceil(DURATION*FPS))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 s=bpy.context.scene
@@ -53,12 +66,18 @@ def pipe(n,a,b,r,m):
  o=bpy.context.object;o.name=n;o.rotation_euler=d.to_track_quat("Z","Y").to_euler();o.data.materials.append(m);edge(o,min(.06,r*.12));return o
 def ball(n,loc,scale,m):
  bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=16,location=loc);o=bpy.context.object;o.name=n;o.scale=scale;o.data.materials.append(m);bpy.ops.object.shade_smooth();return o
+def terrain_height(x,y,side):
+ # Shared deterministic surface function: terrain mesh and vegetation use identical height.
+ u=max(0.0,min(1.0,(abs(x)-7.0)/34.0))
+ ridge=1+(1-u)*(8+14*(.5+.5*sin(y*.13+side)*cos(y*.08)))
+ detail=.5*sin(x*.19+side)*cos(y*.17)
+ return ridge+detail
 def terrain(name,side):
  v=[];f=[];nx,ny=36,48
  for j in range(ny+1):
   y=-36+72*j/ny
   for i in range(nx+1):
-   u=i/nx;x=side*(7+34*u);z=1+(1-u)*(8+14*(.5+.5*sin(y*.13+side)*cos(y*.08)))+.5*sin(i*.8+j*.6)
+   u=i/nx;x=side*(7+34*u);z=terrain_height(x,y,side)
    v.append((x,y,z))
  for j in range(ny):
   for i in range(nx):
@@ -95,12 +114,15 @@ for x in (0,5,10):
  hub=pipe("Turbine hub",(x,12,4),(x,12.65,4),.34,copper);hub.parent=pivot;hub.matrix_parent_inverse=pivot.matrix_world.inverted()
  for j in range(9):
   a=2*pi*j/9;b=cube("Runner blade",(x+cos(a)*.78,12.32,4+sin(a)*.78),(.95,.18,.22),copper,.07);b.rotation_euler[1]=-a;b.parent=pivot;b.matrix_parent_inverse=pivot.matrix_world.inverted()
- pivot.rotation_euler=(0,0,0);pivot.keyframe_insert(data_path="rotation_euler",frame=1);pivot.rotation_euler[2]=2*pi*18;pivot.keyframe_insert(data_path="rotation_euler",frame=END)
+ # Runner plane is XZ and the shaft points along Y: spin around Y.
+ pivot.rotation_euler=(0,0,0);pivot.keyframe_insert(data_path="rotation_euler",frame=1);pivot.rotation_euler[1]=2*pi*18;pivot.keyframe_insert(data_path="rotation_euler",frame=END)
  for fc in pivot.animation_data.action.fcurves:
   for k in fc.keyframe_points:k.interpolation="LINEAR"
  pipe("Drive shaft",(x,12.7,4),(x,16.2,4),.22,steel)
  cube("Generator stator",(x,17.3,5.2),(2.8,2.8,2.7),dark,.25)
- rotor=pipe("Generator rotor",(x,16.5,5.2),(x,18,5.2),.56,copper);rotor.rotation_euler[2]=0;rotor.keyframe_insert(data_path="rotation_euler",frame=1);rotor.rotation_euler[2]=2*pi*18;rotor.keyframe_insert(data_path="rotation_euler",frame=END)
+ rotor=pipe("Generator rotor",(x,16.5,5.2),(x,18,5.2),.56,copper)
+ # Generator shaft is also aligned to Y.
+ rotor.rotation_euler[1]=0;rotor.keyframe_insert(data_path="rotation_euler",frame=1);rotor.rotation_euler[1]=2*pi*18;rotor.keyframe_insert(data_path="rotation_euler",frame=END)
  for j in range(12):
   a=2*pi*j/12;ball("Stator winding",(x+1.05*cos(a),17.3,5.2+1.05*sin(a)),(.14,.16,.16),copper)
 pipe("Draft tube",(5,14,3.5),(5,21,1.3),.72,steel)
@@ -109,7 +131,10 @@ for x in (-12,-6,0,6,12):
  cube("Spillway pier",(x,-.3,18),(1,3.2,7),concrete,.1);cube("Spillway gate",(x,-.65,15.7),(4.7,.28,3.4),steel,.08)
 cube("Spillway chute",(16,6,9),(3.5,17,.55),concrete,.12)
 for i in range(12):
- ob=cube("Spillway water",(16,-1+i*1.35,9.35-i*.32),(2.7,1.25,.13),cyan,.06);ob.keyframe_insert(data_path="location",frame=1);ob.location.y+=2.2;ob.keyframe_insert(data_path="location",frame=END)
+ ob=cube("Spillway water",(16,-1+i*1.35,9.35-i*.32),(2.7,1.25,.13),cyan,.06)
+ # A short repeating travel cycle; phase offsets create a continuous staggered stream.
+ phase=i*4;start=1+phase;stop=start+45
+ ob.keyframe_insert(data_path="location",frame=start);ob.location.y+=1.25;ob.keyframe_insert(data_path="location",frame=stop)
  for fc in ob.animation_data.action.fcurves:
   for k in fc.keyframe_points:k.interpolation="LINEAR"
   fc.modifiers.new("Looping flow","CYCLES")
@@ -126,15 +151,19 @@ for x in (-15,17):
 for z in (12,15,18):
  pipe("High-voltage cable",(-15,29,z),(17,29,z),.045,energy)
  for j in range(5):
-  p=ball("Travelling power pulse",(-15+j*6,29,z),(.16,.16,.16),energy);p.keyframe_insert(data_path="location",frame=1);p.location.x=17;p.keyframe_insert(data_path="location",frame=END)
+  p=ball("Travelling power pulse",(-15,29,z),(.16,.16,.16),energy)
+  # Every pulse travels the same distance in the same time; phase is staggered.
+  start=1+j*12;stop=start+180
+  p.keyframe_insert(data_path="location",frame=start);p.location.x=17;p.keyframe_insert(data_path="location",frame=stop)
   for fc in p.animation_data.action.fcurves:
    for k in fc.keyframe_points:k.interpolation="LINEAR"
-   fc.modifiers.new("Loop","CYCLES")
+   fc.modifiers.new("Equal-speed phase loop","CYCLES")
 # Sparse conifers on the mountain shoulders.
 for side in (-1,1):
  for i in range(90):
   x=side*(11+(i%9)*2.8);y=-30+(i//9)*6;h=1.2+(i%4)*.4
-  bpy.ops.mesh.primitive_cone_add(vertices=7,radius1=.4,radius2=0,depth=h,location=(x,y,2+h/2));bpy.context.object.data.materials.append(green)
+  ground=terrain_height(x,y,side)
+  bpy.ops.mesh.primitive_cone_add(vertices=7,radius1=.4,radius2=0,depth=h,location=(x,y,ground+h/2));bpy.context.object.data.materials.append(green)
 # Animated camera target prevents the camera from drifting off subject.
 bpy.ops.object.empty_add(type="SPHERE");target=bpy.context.object;target.name="Animated camera focus"
 bpy.ops.object.camera_add(location=(48,-68,42));cam=bpy.context.object;cam.name="Cinematic camera";cam.data.lens=48;s.camera=cam
