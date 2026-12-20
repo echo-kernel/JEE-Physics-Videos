@@ -1,0 +1,56 @@
+name: Preview cinematic hydroelectric dam documentary
+
+on:
+  workflow_dispatch:
+    inputs:
+      resolution_percent:
+        description: Preview resolution percentage
+        required: true
+        type: choice
+        options: ['25', '40', '50']
+        default: '25'
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: integration/popsci-3d-explainer
+          submodules: recursive
+      - name: Install Blender runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libx11-6 libxxf86vm1 libxfixes3 libxi6 libxrender1 libgl1 libegl1 libsm6 libice6 libxkbcommon0 libwayland-client0 libdecor-0-0 libdbus-1-3 libgomp1
+      - name: Download Blender 4.5.3
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 8 --retry-all-errors --retry-delay 5 https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p /tmp/blender
+          tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+          /tmp/blender/blender --version | head -n 2
+      - name: Render representative shots
+        env:
+          DAM_RENDER_MODE: preview
+          DAM_RESOLUTION_PERCENT: ${{ inputs.resolution_percent }}
+          DAM_DEFAULT_DURATION: '90'
+          DAM_OUTPUT_DIR: output
+        run: |
+          set -euo pipefail
+          /tmp/blender/blender -b --python dams/how_a_dam_works.py 2>&1 | tee /tmp/dam-preview.log
+          test -s output/how_a_dam_works.blend
+          test "$(find output -maxdepth 1 -name 'preview_*.png' | wc -l)" -ge 5
+      - name: Upload preview images and Blender scene
+        uses: actions/upload-artifact@v4
+        with:
+          name: dam-documentary-preview
+          path: |
+            output/preview_*.png
+            output/how_a_dam_works.blend
+            /tmp/dam-preview.log
+          if-no-files-found: error
+          retention-days: 7
