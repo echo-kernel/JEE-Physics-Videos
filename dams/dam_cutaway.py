@@ -137,7 +137,7 @@ class HydroDamCutaway(MovingCameraScene):
             group=VGroup(bg,content)
             frame=self.camera.frame
             group.scale(frame.width/config.frame_width)
-            group.to_corner(UL,buff=.28)
+            group.move_to(frame.get_corner(UL) + RIGHT*(group.width/2 + .30*frame.width/config.frame_width) + DOWN*(group.height/2 + .30*frame.width/config.frame_width))
             group.set_z_index(10)
             return group
 
