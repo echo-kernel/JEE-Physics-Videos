@@ -211,6 +211,8 @@ mode=os.getenv("DAM_RENDER_MODE","preview").lower()
 if mode=="preview":
  frames=sorted(set([1,int(END*.18),int(END*.36),int(END*.54),int(END*.72),int(END*.88),END]))
  for fr in frames:s.frame_set(fr);s.render.filepath=str(OUT/f"preview_{fr:05d}.png");bpy.ops.render.render(write_still=True)
+elif mode=="build":
+ print(f"Scene build complete: {OUT / 'how_a_dam_works.blend'}; {END} frames at {FPS} fps. Rendering is delegated to separate workers.")
 elif mode=="full":
  s.frame_start=int(os.getenv("DAM_FRAME_START","1"));s.frame_end=min(END,int(os.getenv("DAM_FRAME_END",str(END))));s.render.filepath=str(OUT/"frame_");bpy.ops.render.render(animation=True)
-else:raise ValueError("DAM_RENDER_MODE must be preview or full")
+else:raise ValueError("DAM_RENDER_MODE must be build, preview or full")
