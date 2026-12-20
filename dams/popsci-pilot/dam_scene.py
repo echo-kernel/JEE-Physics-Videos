@@ -14,11 +14,9 @@ scene.render.resolution_percentage=100
 scene.render.fps=24
 scene.frame_start=1
 scene.frame_end=720
-scene.render.image_settings.file_format='FFMPEG'
-scene.render.ffmpeg.format='MPEG4'
-scene.render.ffmpeg.codec='H264'
-scene.render.ffmpeg.constant_rate_factor='MEDIUM'
-scene.render.filepath='/tmp/hydroelectric-dam-pilot.mp4'
+scene.render.image_settings.file_format='PNG'
+scene.render.image_settings.color_mode='RGB'
+scene.render.filepath='/tmp/dam-frame-'
 scene.render.image_settings.color_mode='RGB'
 scene.render.film_transparent=False
 scene.view_settings.view_transform='AgX'
@@ -164,15 +162,15 @@ bpy.ops.object.light_add(type='AREA',location=(0,-35,30)); area=bpy.context.obje
 bpy.ops.object.light_add(type='AREA',location=(5,20,18)); fill=bpy.context.object; fill.data.energy=2200; fill.data.size=18; look(fill,(5,10,4))
 scene.use_nodes=True
 # Set cinematic color and render.
-scene.render.image_settings.file_format='FFMPEG'
-scene.render.ffmpeg.format='MPEG4'; scene.render.ffmpeg.codec='H264'; scene.render.ffmpeg.constant_rate_factor='MEDIUM'
+scene.render.image_settings.file_format='PNG'
+scene.render.image_settings.color_mode='RGB'
 # Render a deterministic frame slice; GitHub Actions runs 20 slices concurrently.
 chunk_index = int(os.environ.get('DAM_CHUNK_INDEX', '0'))
 frame_start = int(os.environ.get('DAM_FRAME_START', '1'))
 frame_end = int(os.environ.get('DAM_FRAME_END', '720'))
 scene.frame_start = frame_start
 scene.frame_end = frame_end
-scene.render.filepath = f'/tmp/dam-part-{chunk_index:02d}.mp4'
+scene.render.filepath = f'/tmp/dam-frame-{chunk_index:02d}-'
 scene.frame_set(frame_start)
 if chunk_index == 0:
  bpy.ops.wm.save_as_mainfile(filepath='/tmp/hydroelectric-dam-pilot.blend')
