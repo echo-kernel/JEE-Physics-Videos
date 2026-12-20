@@ -1,15 +1,21 @@
 name: Build How a Dam Works 3D explainer
 on:
-  push:
-    paths:
-      - "dams/how_a_dam_works.py"
-      - "dams/narration_hi.txt"
-      - ".github/workflows/how-a-dam-works.yml"
+  # Production rendering is intentionally manual-only. A push must never start it.
   workflow_dispatch:
+    inputs:
+      confirm_full_render:
+        description: "Explicitly authorize the full 1,440-frame production render"
+        required: true
+        type: choice
+        options:
+          - "NO - do not render"
+          - "YES - authorize full render"
+        default: "NO - do not render"
 permissions:
   contents: read
 jobs:
   render:
+    if: ${{ inputs.confirm_full_render == 'YES - authorize full render' }}
     name: Render frames ${{ matrix.start }}-${{ matrix.end }}
     runs-on: ubuntu-24.04
     timeout-minutes: 180
