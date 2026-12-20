@@ -1,0 +1,46 @@
+name: Validate Popsci dam pilot integration
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".gitmodules"
+      - "vendor/popsci-3d-explainer"
+      - "dams/popsci-pilot/**"
+      - ".github/workflows/validate-popsci-dam-pilot.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Verify pinned upstream checkout
+        run: |
+          test -f vendor/popsci-3d-explainer/skills/popsci-3d-explainer/new_film.py
+          git -C vendor/popsci-3d-explainer rev-parse HEAD
+          git submodule status --recursive
+      - name: Compile upstream Python scripts and templates
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          root = Path("vendor/popsci-3d-explainer/skills/popsci-3d-explainer")
+          files = list((root / "scripts").glob("*.py")) + list((root / "templates").glob("*.py")) + [root / "new_film.py"]
+          assert files, "No upstream Python files found"
+          for path in files:
+              compile(path.read_text(encoding="utf-8"), str(path), "exec")
+          print(f"Python syntax OK: {len(files)} upstream files")
+          PY
+      - name: Validate isolated pilot bootstrap
+        run: |
+          python -m py_compile dams/popsci-pilot/bootstrap.py
+          python dams/popsci-pilot/bootstrap.py
+          test -f dams/popsci-pilot/film/config.json
+          test -f dams/popsci-pilot/film/scenes.py
+          test -f dams/popsci-pilot/film/bl_shots.py
+          echo "Pilot workspace bootstrap OK; no render was started."
