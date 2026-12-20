@@ -1,143 +1,175 @@
-import bpy, math, os
+"""CurioMotion Explains: cinematic hydroelectric dam scene.
+Blender 3.6+; preview mode renders representative frames. Full rendering is explicit.
+Set DAM_NARRATION_AUDIO to a WAV to derive the timeline duration from the actual voiceover.
+"""
+import bpy, math, os, wave
+from pathlib import Path
 from mathutils import Vector
-# CurioMotion Explains | How a Hydroelectric Dam Works
-# Deterministic, self-contained Blender scene. No external assets required.
-OUT=os.environ.get("DAM_OUTPUT_DIR","output")
-os.makedirs(OUT,exist_ok=True)
-bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
-for d in bpy.data.materials: bpy.data.materials.remove(d)
-scene=bpy.context.scene
-scene.render.engine='BLENDER_EEVEE'
-scene.render.resolution_x=1920; scene.render.resolution_y=1080; scene.render.resolution_percentage=100
-scene.render.fps=24; scene.frame_start=1; scene.frame_end=1440
-scene.render.image_settings.file_format='PNG'; scene.render.image_settings.color_mode='RGB'
-scene.render.filepath=os.path.join(OUT,"frame_")
-scene.world.color=(0.025,0.04,0.07)
-scene.view_settings.view_transform='AgX'
-scene.render.image_settings.color_mode='RGB'
-def mat(name,color,metal=0,rough=.5,emission=0):
- m=bpy.data.materials.new(name); m.diffuse_color=(*color,1); m.use_nodes=True
- p=m.node_tree.nodes.get("Principled BSDF"); p.inputs["Base Color"].default_value=(*color,1); p.inputs["Metallic"].default_value=metal; p.inputs["Roughness"].default_value=rough
- if emission: p.inputs["Emission Color"].default_value=(*color,1); p.inputs["Emission Strength"].default_value=emission
+from math import sin, cos, pi
+OUT=Path(os.environ.get("DAM_OUTPUT_DIR","output")); OUT.mkdir(parents=True,exist_ok=True)
+FPS=int(os.environ.get("DAM_FPS","30")); DEFAULT=float(os.environ.get("DAM_DEFAULT_DURATION","90"))
+AUDIO=os.environ.get("DAM_NARRATION_AUDIO","")
+def wav_seconds(p):
+    try:
+        with wave.open(p,"rb") as w:return w.getnframes()/w.getframerate()
+    except Exception:return None
+DURATION=(wav_seconds(AUDIO) if AUDIO and Path(AUDIO).is_file() else None) or DEFAULT
+END=max(2,math.ceil(DURATION*FPS))
+bpy.ops.wm.read_factory_settings(use_empty=True)
+s=bpy.context.scene
+try:s.render.engine="BLENDER_EEVEE_NEXT"
+except Exception:s.render.engine="BLENDER_EEVEE"
+s.render.resolution_x=1920;s.render.resolution_y=1080;s.render.resolution_percentage=int(os.getenv("DAM_RESOLUTION_PERCENT","100"))
+s.render.fps=FPS;s.frame_start=1;s.frame_end=END
+s.render.image_settings.file_format="PNG";s.render.image_settings.color_mode="RGB";s.render.film_transparent=False
+s.view_settings.view_transform="AgX"
+w=bpy.data.worlds.new("Dam cinematic world");s.world=w;w.use_nodes=True
+w.node_tree.nodes["Background"].inputs["Color"].default_value=(.012,.025,.045,1)
+w.node_tree.nodes["Background"].inputs["Strength"].default_value=.35
+def mat(n,c,rough=.65,metal=0,emit=0,bump=0):
+ m=bpy.data.materials.new(n);m.diffuse_color=(*c,1);m.use_nodes=True;p=m.node_tree.nodes.get("Principled BSDF")
+ p.inputs["Base Color"].default_value=(*c,1);p.inputs["Roughness"].default_value=rough;p.inputs["Metallic"].default_value=metal
+ e=p.inputs.get("Emission Color") or p.inputs.get("Emission")
+ if e and emit:e.default_value=(*c,1);p.inputs["Emission Strength"].default_value=emit
+ if bump:
+  t=m.node_tree.nodes.new("ShaderNodeTexNoise");t.inputs["Scale"].default_value=4;t.inputs["Detail"].default_value=5
+  b=m.node_tree.nodes.new("ShaderNodeBump");b.inputs["Strength"].default_value=bump;b.inputs["Distance"].default_value=.15
+  m.node_tree.links.new(t.outputs["Fac"],b.inputs["Height"]);m.node_tree.links.new(b.outputs["Normal"],p.inputs["Normal"])
  return m
-concrete=mat("Weathered pale concrete",(0.48,.52,.53),.12,.82)
-rock=mat("Mountain slate",(0.12,.19,.22),.05,.92)
-water=mat("Deep reservoir blue",(.012,.19,.32),.18,.23)
-water2=mat("Turbine water cyan",(.02,.48,.68),.25,.2,0.35)
-steel=mat("Machined steel",(.25,.32,.38),.82,.27)
-gold=mat("Generator copper",(.72,.31,.08),.65,.3)
-green=mat("Power energy",(.22,.88,.63),.1,.3,1.2)
-white=mat("Technical white",(.88,.94,.96),0,.4,1.0)
-dark=mat("Dark equipment",(.025,.045,.06),.6,.4)
-def cube(name,loc,scale,ma,bevel=0):
- bpy.ops.mesh.primitive_cube_add(size=1,location=loc); o=bpy.context.object; o.name=name; o.dimensions=scale; bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); o.data.materials.append(ma)
- if bevel:
-  mod=o.modifiers.new("Edge highlights","BEVEL"); mod.width=bevel; mod.segments=3
-  o.modifiers.new("Weighted corner normals","WEIGHTED_NORMAL")
+concrete=mat("Weathered concrete",(.39,.43,.43),.88,bump=.2);rock=mat("Stratified rock",(.10,.15,.16),.94,bump=.35)
+water=mat("Deep reservoir",(.008,.10,.17),.2,.2);cyan=mat("Moving water",(.015,.42,.58),.18,.1,.25)
+steel=mat("Brushed steel",(.22,.31,.36),.27,.82);copper=mat("Copper alloy",(.66,.25,.075),.3,.72)
+dark=mat("Powerhouse interior",(.012,.025,.032),.5,.3);energy=mat("Electric energy",(.12,.82,.62),.25,.2,2)
+white=mat("HUD white",(.9,.96,1),.3,0,.5);green=mat("Alpine vegetation",(.035,.105,.07),.9,bump=.2)
+def edge(o,v=.1):
+ b=o.modifiers.new("Edge chamfers","BEVEL");b.width=v;b.segments=3;o.modifiers.new("Weighted normals","WEIGHTED_NORMAL");return o
+def cube(n,loc,dim,m,bev=0):
+ bpy.ops.mesh.primitive_cube_add(size=1,location=loc);o=bpy.context.object;o.name=n;o.dimensions=dim
+ bpy.ops.object.transform_apply(location=False,rotation=False,scale=True);o.data.materials.append(m)
+ if bev:edge(o,bev)
  return o
-def cyl(name,loc,r,depth,ma,rot=(0,0,0)):
- bpy.ops.mesh.primitive_cylinder_add(vertices=64,radius=r,depth=depth,location=loc,rotation=rot); o=bpy.context.object; o.name=name; o.data.materials.append(ma); o.modifiers.new("Machined edges","BEVEL").width=.06; o.modifiers.new("Normals","WEIGHTED_NORMAL"); return o
-def uv(name,loc,scale,ma):
- bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=16,location=loc); o=bpy.context.object; o.name=name; o.scale=scale; o.data.materials.append(ma); bpy.ops.object.shade_smooth(); return o
-def text_obj(body,loc,size,ma,rot=(math.pi/2,0,0)):
- c=bpy.data.curves.new("Label","FONT"); c.body=body; c.size=size; c.extrude=.001
- o=bpy.data.objects.new(body,c); bpy.context.collection.objects.link(o); o.location=loc; o.rotation_euler=rot; o.data.materials.append(ma); return o
-# Terrain base and mountain masses
-cube("Valley foundation",(0,0,-1),(28,18,1),rock)
-for i,(x,y,sx,sy,sz) in enumerate([(-10,1,5,7,5),(-7,6,5,5,6),(8,5,6,7,6),(12,-1,4,8,5),(-12,-5,4,5,4),(7,-7,5,4,4)]):
- uv("Rock mountain %02d"%i,(x,y,sz*.25),(sx,sy,sz),rock)
-# Dam curved-like main wall, wedge cross section
-verts=[(-5,-2,0),(5,-2,0),(5,-1.15,6),(-5,-1.15,6),(-5,-.15,0),(5,-.15,0),(5,-.65,6),(-5,-.65,6)]
-faces=[(0,1,2,3),(4,7,6,5),(0,4,5,1),(3,2,6,7),(0,3,7,4),(1,5,6,2)]
-me=bpy.data.meshes.new("Dam monolith mesh"); me.from_pydata(verts,[],faces); me.materials.append(concrete); dam=bpy.data.objects.new("Massive concrete dam",me); bpy.context.collection.objects.link(dam)
-# Reservoir surface behind dam
-cube("Reservoir surface", (0,2,3.15),(25,10,.18),water)
-# downstream river
-cube("Downstream river",(0,-7,.12),(25,7,.12),water2)
-# Intake tower, trash rack and gate
-cube("Intake tower",(-2.8,0,3.1),(.8,.8,5.3),steel,.08)
-for z in [1.4,1.8,2.2,2.6,3.0,3.4,3.8,4.2]:
- cube("Intake screen bar",(-2.35,-.47,z),(.08,.08,.32),gold,.015)
-cube("Control gate",(-2.8,-.65,1.1),(1.0,.16,.5),gold,.04)
-# Penstock: horizontal pipe to powerhouse, cylinders along x axis
-cyl("Penstock main",(-.2,-3.3,1.25),.48,5.8,steel,(0,math.pi/2,0))
-# powerhouse
-cube("Powerhouse building",(3.4,-5.0,1.0),(5.0,3.0,2.0),concrete,.15)
-cube("Powerhouse open cutaway",(3.4,-3.43,1.2),(4.1,.08,1.4),dark)
-# Turbine runner and shaft
-cyl("Turbine casing",(1.35,-3.55,1.25),.78,.55,steel,(math.pi/2,0,0))
-cyl("Turbine hub",(1.35,-3.9,1.25),.25,.28,gold,(math.pi/2,0,0))
-for a in range(8):
- ang=a*math.tau/8
- blade=cube("Turbine runner blade",(1.35+math.cos(ang)*.43,-4.08,1.25+math.sin(ang)*.43),(.55,.09,.13),gold,.04)
- blade.rotation_euler[1]=-ang
-cyl("Drive shaft",(2.35,-4.15,1.25),.16,1.9,steel,(0,math.pi/2,0))
-# Generator body, rotor, stator
-cube("Generator stator",(3.5,-4.15,1.25),(1.5,1.15,1.3),dark,.12)
-cyl("Generator rotor",(3.5,-4.15,1.25),.38,1.35,gold,(0,math.pi/2,0))
+def pipe(n,a,b,r,m):
+ a,b=Vector(a),Vector(b);d=b-a;bpy.ops.mesh.primitive_cylinder_add(vertices=64,radius=r,depth=d.length,location=(a+b)/2)
+ o=bpy.context.object;o.name=n;o.rotation_euler=d.to_track_quat("Z","Y").to_euler();o.data.materials.append(m);edge(o,min(.06,r*.12));return o
+def ball(n,loc,scale,m):
+ bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=16,location=loc);o=bpy.context.object;o.name=n;o.scale=scale;o.data.materials.append(m);bpy.ops.object.shade_smooth();return o
+def terrain(name,side):
+ v=[];f=[];nx,ny=36,48
+ for j in range(ny+1):
+  y=-36+72*j/ny
+  for i in range(nx+1):
+   u=i/nx;x=side*(7+34*u);z=1+(1-u)*(8+14*(.5+.5*sin(y*.13+side)*cos(y*.08)))+.5*sin(i*.8+j*.6)
+   v.append((x,y,z))
+ for j in range(ny):
+  for i in range(nx):
+   a=j*(nx+1)+i;f.append((a,a+1,a+nx+2,a+nx+1))
+ me=bpy.data.meshes.new(name);me.from_pydata(v,[],f);me.materials.append(rock);o=bpy.data.objects.new(name,me);bpy.context.collection.objects.link(o)
+ for p in me.polygons:p.use_smooth=True
+ o.modifiers.new("Rock thickness","SOLIDIFY").thickness=3;o.modifiers.new("Terrain smoothing","SUBSURF").levels=1
+terrain("Left mountain", -1);terrain("Right mountain",1);cube("Valley floor",(0,0,-1),(18,78,2),rock,.3)
+# Thick curved arch/gravity dam mesh.
+N=64;v=[];f=[]
+for yo in (-1.8,1.8):
+ for z in (0,22):
+  for i in range(N+1):
+   x=-19+38*i/N;v.append((x,1+.018*x*x+yo,z))
+ix=lambda side,lev,i:side*2*(N+1)+lev*(N+1)+i
+for i in range(N):
+ f.extend([(ix(0,0,i),ix(0,0,i+1),ix(0,1,i+1),ix(0,1,i)),(ix(1,0,i+1),ix(1,0,i),ix(1,1,i),ix(1,1,i+1)),(ix(0,1,i),ix(0,1,i+1),ix(1,1,i+1),ix(1,1,i))])
+f.extend([(ix(0,0,0),ix(0,1,0),ix(1,1,0),ix(1,0,0)),(ix(0,0,N),ix(1,0,N),ix(1,1,N),ix(0,1,N))])
+me=bpy.data.meshes.new("Curved concrete wall");me.from_pydata(v,[],f);me.materials.append(concrete);o=bpy.data.objects.new("Hydroelectric dam wall",me);bpy.context.collection.objects.link(o);edge(o,.18)
+cube("Reservoir",(0,-17,12),(32,31,.28),water,.08);cube("Tailrace",(0,23,1.1),(18,34,.22),water,.08)
+# Intake and connected pressure conduit.
+cube("Intake tower",(7,-8,14),(4.2,4.2,14),concrete,.3);cube("Intake mouth",(4.82,-8,12),(.18,2.3,2.2),dark,.03)
+for i in range(13):cube("Trash rack",(4.68,-9.05+i*.175,12),(.16,.055,5.2),steel,.02)
+cube("Intake gate",(4.55,-8,10.1),(.2,2.5,.35),copper,.03)
+pa=(5.1,-8,10.5);pb=(5.1,9.5,4.2);pipe("Penstock pressure pipe",pa,pb,1.28,steel);pipe("Water in penstock",pa,pb,.88,cyan)
+for t in (.2,.45,.7,.9):
+ p=Vector(pa).lerp(Vector(pb),t);pipe("Penstock saddle",(p.x-1.5,p.y,p.z-1.2),(p.x+1.5,p.y,p.z-1.2),.12,dark)
+# Powerhouse cutaway, turbine runner + blades parented to spinning hub, generator.
+cube("Powerhouse foundation",(5,14,1.8),(18,14,1.1),concrete,.2);cube("Powerhouse rear wall",(5,20,6),(18,.7,8),concrete,.15)
+cube("Powerhouse left pier",(-4,14,6),(.8,11,8),concrete,.12);cube("Powerhouse right pier",(14,14,6),(.8,11,8),concrete,.12)
+for x in (0,5,10):
+ pipe("Turbine casing",(x,10,4),(x,14,4),1.45,steel)
+ pivot=bpy.data.objects.new("Turbine rotating assembly",None);bpy.context.collection.objects.link(pivot);pivot.location=(x,12.3,4)
+ hub=pipe("Turbine hub",(x,12,4),(x,12.65,4),.34,copper);hub.parent=pivot
+ for j in range(9):
+  a=2*pi*j/9;b=cube("Runner blade",(x+cos(a)*.78,12.32,4+sin(a)*.78),(.95,.18,.22),copper,.07);b.rotation_euler[1]=-a;b.parent=pivot
+ pivot.rotation_euler=(0,0,0);pivot.keyframe_insert(data_path="rotation_euler",frame=1);pivot.rotation_euler[2]=2*pi*18;pivot.keyframe_insert(data_path="rotation_euler",frame=END)
+ pipe("Drive shaft",(x,12.7,4),(x,16.2,4),.22,steel)
+ cube("Generator stator",(x,17.3,5.2),(2.8,2.8,2.7),dark,.25)
+ rotor=pipe("Generator rotor",(x,16.5,5.2),(x,18,5.2),.56,copper);rotor.rotation_euler[2]=0;rotor.keyframe_insert(data_path="rotation_euler",frame=1);rotor.rotation_euler[2]=2*pi*18;rotor.keyframe_insert(data_path="rotation_euler",frame=END)
+ for j in range(12):
+  a=2*pi*j/12;ball("Stator winding",(x+1.05*cos(a),17.3,5.2+1.05*sin(a)),(.14,.16,.16),copper)
+pipe("Draft tube",(5,14,3.5),(5,21,1.3),.72,steel)
+# Independent spillway route and animated water ribbons.
+for x in (-12,-6,0,6,12):
+ cube("Spillway pier",(x,-.3,18),(1,3.2,7),concrete,.1);cube("Spillway gate",(x,-.65,15.7),(4.7,.28,3.4),steel,.08)
+cube("Spillway chute",(16,6,9),(3.5,17,.55),concrete,.12)
 for i in range(12):
- a=i*math.tau/12
- uv("Stator coil",(3.5,-4.15+math.cos(a)*.53,1.25+math.sin(a)*.53),(.11,.13,.13),gold)
-# Transformer and grid
-cube("Transformer tank",(5.9,-5.0,1.0),(1.4,1.2,1.5),steel,.1)
-for i in range(5):
- cube("Transformer cooling fin",(5.15+i*.3,-5.0,1.0),(.08,1.35,1.35),gold,.025)
-# pylons
-for x in [8.1,11.5]:
- cube("Transmission pylon mast",(x,-5,3.3),(.16,.16,5.6),steel)
- for z,w in [(4.8,2.4),(3.8,1.8),(2.8,1.3)]:
-  cube("Pylon crossarm",(x,-5,z),(w,.13,.13),steel)
-# Spillway chute on one side with lip
-cube("Spillway channel",(4.7,-1.8,2.9),(1.0,3.6,.18),concrete,.05)
-# flowing water ribbons represented by animated turquoise segments
-for i in range(9):
- o=cube("Spillway water sheet",(4.7,-.3-i*.38,2.78-i*.12),(.82,.42,.055),water2,.04)
- o.keyframe_insert(data_path="location",frame=1)
- o.location.y-=.8; o.keyframe_insert(data_path="location",frame=1440)
-# River water flow markers
-for i in range(12):
- o=uv("Flow particle",(i*1.55-8.5,-7,.28),(.16,.12,.07),white)
- o.keyframe_insert(data_path="location",frame=1); o.location.x+=1.6; o.keyframe_insert(data_path="location",frame=1440)
-# Lights
-def area(name,loc,power,size,target):
- bpy.ops.object.light_add(type="AREA",location=loc); l=bpy.context.object; l.name=name; l.data.energy=power; l.data.shape='DISK'; l.data.size=size; l.rotation_euler=(Vector(target)-l.location).to_track_quat('-Z','Y').to_euler()
-area("Large soft key",(-8,-10,16),2400,12,(0,0,0))
-area("Cool reservoir rim",(1,8,12),1900,10,(0,0,1))
-area("Powerhouse fill",(8,-8,8),1100,7,(2,-4,1))
-# Camera with documentary overview angle
-bpy.ops.object.camera_add(location=(18,-25,17)); cam=bpy.context.object; cam.name="Documentary camera"; cam.data.lens=45; cam.rotation_euler=(Vector((0,-1,1.2))-cam.location).to_track_quat('-Z','Y').to_euler(); scene.camera=cam
-# Cinematic camera move across 60 seconds
-cam.location=(18,-25,17); cam.keyframe_insert(data_path="location",frame=1)
-cam.location=(12,-20,12); cam.keyframe_insert(data_path="location",frame=360)
-cam.location=(7,-15,9); cam.keyframe_insert(data_path="location",frame=720)
-cam.location=(16,-19,13); cam.keyframe_insert(data_path="location",frame=1080)
-cam.location=(18,-25,17); cam.keyframe_insert(data_path="location",frame=1440)
-for fc in cam.animation_data.action.fcurves:
- for k in fc.keyframe_points: k.interpolation='BEZIER'
-# Camera-facing titles anchored in camera space
-def overlay(body,frame,size=0.48,sub=False):
- c=bpy.data.curves.new("Title","FONT"); c.body=body; c.size=size; c.extrude=0
- o=bpy.data.objects.new("Overlay "+body,c); bpy.context.collection.objects.link(o); o.parent=cam
- o.location=(-8.3, (3.5 if not sub else 2.85), -22)
- o.data.materials.append(white)
- o.keyframe_insert(data_path="hide_render",frame=1)
- o.hide_render=True; o.keyframe_insert(data_path="hide_render",frame=frame-1)
- o.hide_render=False; o.keyframe_insert(data_path="hide_render",frame=frame)
- o.keyframe_insert(data_path="hide_render",frame=1440)
-def title(body,start,end,sub=""):
- overlay(body,start,.52,False)
- if sub: overlay(sub,start,.27,True)
- # hide title after segment
- for ob in list(bpy.data.objects):
-  if ob.name=="Overlay "+body or (sub and ob.name=="Overlay "+sub):
-   ob.hide_render=False; ob.keyframe_insert(data_path="hide_render",frame=start)
-   ob.hide_render=True; ob.keyframe_insert(data_path="hide_render",frame=end)
-title("HOW A HYDROELECTRIC DAM WORKS",1,240,"From stored water to electricity")
-title("01  STORE WATER",241,480,"A reservoir stores water at an elevated level")
-title("02  CONTROLLED INTAKE",481,720,"Screens and gates regulate the flow")
-title("03  TURBINE + GENERATOR",721,960,"Moving water spins a runner and generator")
-title("04  ELECTRICITY TO THE GRID",961,1200,"A transformer raises voltage for transmission")
-title("05  SPILLWAY SAFETY",1201,1440,"Excess water bypasses the turbine safely")
-# Output
-scene.render.image_settings.file_format='PNG'
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT,"dam_explainer.blend"))
+ ob=cube("Spillway water",(16,-1+i*1.35,9.35-i*.32),(2.7,1.25,.13),cyan,.06);ob.keyframe_insert(data_path="location",frame=1);ob.location.y+=2.2;ob.keyframe_insert(data_path="location",frame=END)
+ for fc in ob.animation_data.action.fcurves:
+  for k in fc.keyframe_points:k.interpolation="LINEAR"
+  fc.modifiers.new("Looping flow","CYCLES")
+# Transformer bank, pylon crossarms and actual connecting conductors.
+for x in (0,5,10):
+ cube("Step-up transformer",(x,23,3),(2.5,2.2,3.5),steel,.15)
+ for j in range(7):cube("Cooling fin",(x-1.35+j*.45,23,3),(.09,2.35,2.6),copper,.02)
+ for j in range(3):pipe("Transformer bushing",(x-.7+j*.7,23,4.8),(x-.7+j*.7,23,5.65),.12,white)
+for x in (-15,17):
+ cube("Pylon footing",(x,29,1.5),(2.2,2.2,3),dark,.15)
+ for z in (5,9,13,17):
+  pipe("Pylon leg",(x-.9,29,z-2),(x+.9,29,z+2),.12,steel)
+  pipe("Pylon crossarm",(x-4,29,z),(x+4,29,z),.1,steel)
+for z in (12,15,18):
+ pipe("High-voltage cable",(-15,29,z),(17,29,z),.045,energy)
+ for j in range(5):
+  p=ball("Travelling power pulse",(-15+j*6,29,z),(.16,.16,.16),energy);p.keyframe_insert(data_path="location",frame=1);p.location.x=17;p.keyframe_insert(data_path="location",frame=END)
+  for fc in p.animation_data.action.fcurves:
+   for k in fc.keyframe_points:k.interpolation="LINEAR"
+   fc.modifiers.new("Loop","CYCLES")
+# Sparse conifers on the mountain shoulders.
+for side in (-1,1):
+ for i in range(90):
+  x=side*(11+(i%9)*2.8);y=-30+(i//9)*6;h=1.2+(i%4)*.4
+  bpy.ops.mesh.primitive_cone_add(vertices=7,radius1=.4,radius2=0,depth=h,location=(x,y,2+h/2));bpy.context.object.data.materials.append(green)
+# Animated camera target prevents the camera from drifting off subject.
+bpy.ops.object.empty_add(type="SPHERE");target=bpy.context.object;target.name="Animated camera focus"
+bpy.ops.object.camera_add(location=(48,-68,42));cam=bpy.context.object;cam.name="Cinematic camera";cam.data.lens=48;s.camera=cam
+tr=cam.constraints.new("TRACK_TO");tr.target=target;tr.track_axis="TRACK_NEGATIVE_Z";tr.up_axis="UP_Y"
+shots=[(1,(48,-68,42),(0,0,9)),(int(END*.18),(34,-48,29),(0,-5,12)),(int(END*.36),(20,-25,20),(5,-7,12)),(int(END*.54),(21,5,13),(5,13,5)),(int(END*.72),(11,12,9),(5,17,5)),(int(END*.88),(28,32,18),(5,25,7)),(END,(43,7,30),(0,4,10))]
+for fr,pos,focus in shots:
+ cam.location=pos;cam.keyframe_insert(data_path="location",frame=fr);target.location=focus;target.keyframe_insert(data_path="location",frame=fr)
+for ob in (cam,target):
+ for fc in ob.animation_data.action.fcurves:
+  for k in fc.keyframe_points:k.interpolation="BEZIER"
+# Lighting and subtle compositor glow.
+bpy.ops.object.light_add(type="SUN",location=(0,-25,45));sun=bpy.context.object;sun.data.energy=2;sun.rotation_euler=(math.radians(28),math.radians(-25),math.radians(-32))
+def area(n,loc,power,size,focus):
+ bpy.ops.object.light_add(type="AREA",location=loc);a=bpy.context.object;a.name=n;a.data.energy=power;a.data.shape="DISK";a.data.size=size;a.rotation_euler=(Vector(focus)-a.location).to_track_quat("-Z","Y").to_euler()
+area("Reservoir softbox",(0,-35,32),4200,26,(0,0,8));area("Powerhouse rim",(8,18,22),2800,16,(5,14,5));area("Dam fill",(-25,-8,24),1800,18,(0,0,10))
+s.use_nodes=True;nd=s.node_tree.nodes;nd.clear();rl=nd.new("CompositorNodeRLayers");gl=nd.new("CompositorNodeGlare");gl.glare_type="FOG_GLOW";gl.quality="HIGH";gl.threshold=1.4;gl.size=7;co=nd.new("CompositorNodeComposite");s.node_tree.links.new(rl.outputs["Image"],gl.inputs["Image"]);s.node_tree.links.new(gl.outputs["Image"],co.inputs["Image"])
+# HUDs: safe camera-space placement; constant interpolation and exact non-overlapping windows.
+def hud(text,start,stop,y,size):
+ cu=bpy.data.curves.new("HUD font","FONT");cu.body=text;cu.size=size
+ ob=bpy.data.objects.new("HUD "+text,cu);bpy.context.collection.objects.link(ob);ob.parent=cam;ob.location=(-8.8,y,-24);ob.data.materials.append(white)
+ ob.hide_render=True;ob.keyframe_insert(data_path="hide_render",frame=1);ob.hide_render=False;ob.keyframe_insert(data_path="hide_render",frame=start);ob.hide_render=True;ob.keyframe_insert(data_path="hide_render",frame=min(END,stop+1))
+ for fc in ob.animation_data.action.fcurves:
+  for k in fc.keyframe_points:k.interpolation="CONSTANT"
+labels=[(0,.13,"HYDROELECTRIC POWER","From stored water to electricity"),(.13,.27,"01  THE RESERVOIR","Water stored at height contains potential energy"),(.27,.40,"02  CONTROLLED INTAKE","Screens stop debris; gates regulate flow"),(.40,.56,"03  PENSTOCK & TURBINE","Pressure drives water through the runner"),(.56,.70,"04  GENERATOR","Electromagnetic induction produces current"),(.70,.85,"05  POWER TO THE GRID","A transformer raises voltage for transmission"),(.85,1,"06  SPILLWAY SAFETY","Excess water follows a separate bypass route")]
+for a,b,h,sub in labels:
+ st=max(1,int(a*END));en=max(st+1,int(b*END));hud(h,st,en,3.3,.55);hud(sub,st,en,2.55,.28)
+# Load optional narration. Actual duration is used above; no fake word-level sync is claimed.
+if AUDIO and Path(AUDIO).is_file():
+ try:
+  snd=bpy.data.sounds.load(str(Path(AUDIO)),check_existing=True);sp=bpy.data.speakers.new("Hindi narration");sp.sound=snd
+  ob=bpy.data.objects.new("Hindi narration",sp);s.collection.objects.link(ob)
+ except Exception as e:print("Narration load warning:",e)
+s.frame_set(1);bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"how_a_dam_works.blend"))
+mode=os.getenv("DAM_RENDER_MODE","preview").lower()
+if mode=="preview":
+ frames=sorted(set([1,int(END*.18),int(END*.36),int(END*.54),int(END*.72),int(END*.88),END]))
+ for fr in frames:s.frame_set(fr);s.render.filepath=str(OUT/f"preview_{fr:05d}.png");bpy.ops.render.render(write_still=True)
+elif mode=="full":
+ s.frame_start=int(os.getenv("DAM_FRAME_START","1"));s.frame_end=min(END,int(os.getenv("DAM_FRAME_END",str(END))));s.render.filepath=str(OUT/"frame_");bpy.ops.render.render(animation=True)
+else:raise ValueError("DAM_RENDER_MODE must be preview or full")
