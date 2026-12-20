@@ -1,157 +1,70 @@
-name: Build How a Dam Works 3D explainer
+name: Build How a Dam Works (Manim 2D Cutaway)
 on:
-  # Production rendering is intentionally manual-only. A push must never start it.
   workflow_dispatch:
     inputs:
-      confirm_full_render:
-        description: "Explicitly authorize the full production render"
+      quality:
+        description: "Render quality preset"
         required: true
         type: choice
         options:
-          - "NO - do not render"
-          - "YES - authorize full render"
-        default: "NO - do not render"
+          - "preview (720p30)"
+          - "production (1080p60)"
+        default: "preview (720p30)"
 permissions:
   contents: read
-  actions: write
 jobs:
-  build:
-    if: ${{ inputs.confirm_full_render == 'YES - authorize full render' }}
+  build-and-render:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
-      fps: ${{ steps.plan.outputs.fps }}
-      frame_end: ${{ steps.plan.outputs.frame_end }}
     steps:
       - uses: actions/checkout@v4
-      - name: Install Blender, FFmpeg and Piper
+      - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg
+          sudo apt-get install -y --no-install-recommends ffmpeg libcairo2-dev libpango1.0-dev pkg-config python3-dev fonts-dejavu-core
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Manim and Piper
+        run: |
           python -m pip install --upgrade pip
-          pip install piper-tts
-      - name: Generate Hindi narration before scene construction
+          pip install manim==0.19.1 piper-tts
+      - name: Generate Hindi narration before animation
         run: |
           mkdir -p output voice
           curl -fL https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/pratham/medium/hi_IN-pratham-medium.onnx -o voice/hi_IN-pratham-medium.onnx
           curl -fL https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/pratham/medium/hi_IN-pratham-medium.onnx.json -o voice/hi_IN-pratham-medium.onnx.json
           piper --model voice/hi_IN-pratham-medium.onnx --output_file output/narration.wav < dams/narration_hi.txt
           test -s output/narration.wav
-      - name: Build the Blender scene exactly once
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/narration.wav
+      - name: Render Manim cutaway
         env:
-          DAM_OUTPUT_DIR: output
-          DAM_RENDER_MODE: build
-          DAM_RENDER_ENGINE: CYCLES_CPU
-          DAM_CYCLES_SAMPLES: "16"
-          DAM_FPS: "30"
           DAM_NARRATION_AUDIO: output/narration.wav
-          DAM_RESOLUTION_PERCENT: "100"
         run: |
-          blender -b -t 0 --python dams/how_a_dam_works.py
-          test -s output/how_a_dam_works.blend
-      - name: Create frame matrix from actual narration duration
-        id: plan
-        env:
-          DAM_FPS: "30"
+          if [[ "${{ inputs.quality }}" == "production (1080p60)" ]]; then
+            manim -qh --disable_caching dams/dam_cutaway.py HydroDamCutaway
+            echo "VIDEO_PATH=media/videos/dam_cutaway/1080p60/HydroDamCutaway.mp4" >> "$GITHUB_ENV"
+            echo "EXPECTED_WIDTH=1920" >> "$GITHUB_ENV"
+            echo "EXPECTED_HEIGHT=1080" >> "$GITHUB_ENV"
+          else
+            manim -qm --disable_caching dams/dam_cutaway.py HydroDamCutaway
+            echo "VIDEO_PATH=media/videos/dam_cutaway/720p30/HydroDamCutaway.mp4" >> "$GITHUB_ENV"
+            echo "EXPECTED_WIDTH=1280" >> "$GITHUB_ENV"
+            echo "EXPECTED_HEIGHT=720" >> "$GITHUB_ENV"
+          fi
+      - name: Mux narration and normalize audio
         run: |
-          python - <<'PY'
-          import json, math, os, subprocess
-          fps = int(os.environ["DAM_FPS"])
-          duration = float(subprocess.check_output([
-              "ffprobe", "-v", "error", "-show_entries", "format=duration",
-              "-of", "default=noprint_wrappers=1:nokey=1", "output/narration.wav"
-          ], text=True).strip())
-          frame_end = max(2, math.ceil(duration * fps))
-          chunks = min(50, frame_end)
-          chunk_size = math.ceil(frame_end / chunks)
-          include = []
-          for index in range(chunks):
-              start = index * chunk_size + 1
-              end = min(frame_end, (index + 1) * chunk_size)
-              if start <= end:
-                  include.append({"chunk": index + 1, "start": start, "end": end})
-          matrix = json.dumps({"include": include}, separators=(",", ":"))
-          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"matrix={matrix}\n")
-              output.write(f"fps={fps}\n")
-              output.write(f"frame_end={frame_end}\n")
-          print(f"Narration: {duration:.3f}s; timeline: {frame_end} frames at {fps}fps; chunks: {len(include)}")
-          PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dam-build
-          path: |
-            output/how_a_dam_works.blend
-            output/narration.wav
-          retention-days: 2
-
-  render:
-    needs: build
-    if: ${{ needs.build.result == 'success' && inputs.confirm_full_render == 'YES - authorize full render' }}
-    name: Render frames ${{ matrix.start }}-${{ matrix.end }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 180
-    strategy:
-      fail-fast: false
-      max-parallel: 20
-      matrix: ${{ fromJSON(needs.build.outputs.matrix) }}
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: dam-build
-          path: output
-      - name: Install Blender
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y blender
-      - name: Render assigned frame range from shared scene
-        env:
-          LIBGL_ALWAYS_SOFTWARE: "1"
-          EGL_PLATFORM: "surfaceless"
-        run: |
-          mkdir -p output/frames
-          blender -b output/how_a_dam_works.blend -t 0 --python-expr "import bpy; s=bpy.context.scene; s.frame_start=${{ matrix.start }}; s.frame_end=${{ matrix.end }}; s.render.filepath='output/frames/frame_'; s.render.image_settings.file_format='PNG'; bpy.ops.render.render(animation=True)"
-          expected_frames=$(( ${{ matrix.end }} - ${{ matrix.start }} + 1 ))
-          actual_frames=$(find output/frames -name 'frame_*.png' | wc -l)
-          echo "Expected ${expected_frames} frames; rendered ${actual_frames} frames"
-          test "$actual_frames" -eq "$expected_frames"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dam-frames-${{ matrix.chunk }}
-          path: output/frames/frame_*.png
-          retention-days: 2
-
-  assemble:
-    needs: [build, render]
-    if: ${{ needs.render.result == 'success' && inputs.confirm_full_render == 'YES - authorize full render' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: dam-frames-*
-          path: output/frames
-          merge-multiple: true
-      - uses: actions/download-artifact@v4
-        with:
-          name: dam-build
-          path: output
-      - name: Assemble video with matching FPS and original narration
-        env:
-          FPS: ${{ needs.build.outputs.fps }}
-          FRAME_END: ${{ needs.build.outputs.frame_end }}
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
-          actual_frames=$(find output/frames -name 'frame_*.png' | wc -l)
-          echo "Expected ${FRAME_END} frames; found ${actual_frames}"
-          test "$actual_frames" -eq "$FRAME_END"
-          ffmpeg -y -framerate "$FPS" -start_number 1 -i output/frames/frame_%04d.png -i output/narration.wav -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart output/How-a-Dam-Works-Hindi.mp4
-          ffprobe -v error -show_entries stream=width,height -show_entries format=duration -of default=noprint_wrappers=1 output/How-a-Dam-Works-Hindi.mp4
+          test -s "$VIDEO_PATH"
+          ffmpeg -y -i "$VIDEO_PATH" -i output/narration.wav \
+            -map 0:v:0 -map 1:a:0 -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p \
+            -af "loudnorm=I=-16:TP=-1.5:LRA=11" -c:a aac -b:a 192k \
+            -shortest -movflags +faststart output/How-a-Dam-Works-Hindi.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height \
+            -of csv=s=x:p=0 output/How-a-Dam-Works-Hindi.mp4 | grep -Fx "${EXPECTED_WIDTH}x${EXPECTED_HEIGHT}"
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 output/How-a-Dam-Works-Hindi.mp4
           test -s output/How-a-Dam-Works-Hindi.mp4
       - uses: actions/upload-artifact@v4
         with:
-          name: how-a-dam-works-hindi-1080p
+          name: how-a-dam-works-hindi
           path: output/How-a-Dam-Works-Hindi.mp4
           retention-days: 14
