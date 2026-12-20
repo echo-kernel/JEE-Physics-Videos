@@ -1,4 +1,4 @@
-import bpy, math, random
+import bpy, math, random, os
 from mathutils import Vector
 from math import sin, cos, pi
 from pathlib import Path
@@ -166,7 +166,14 @@ scene.use_nodes=True
 # Set cinematic color and render.
 scene.render.image_settings.file_format='FFMPEG'
 scene.render.ffmpeg.format='MPEG4'; scene.render.ffmpeg.codec='H264'; scene.render.ffmpeg.constant_rate_factor='MEDIUM'
-scene.render.filepath='/tmp/hydroelectric-dam-pilot.mp4'
-scene.frame_set(1)
-bpy.ops.wm.save_as_mainfile(filepath='/tmp/hydroelectric-dam-pilot.blend')
+# Render a deterministic frame slice; GitHub Actions runs 20 slices concurrently.
+chunk_index = int(os.environ.get('DAM_CHUNK_INDEX', '0'))
+frame_start = int(os.environ.get('DAM_FRAME_START', '1'))
+frame_end = int(os.environ.get('DAM_FRAME_END', '720'))
+scene.frame_start = frame_start
+scene.frame_end = frame_end
+scene.render.filepath = f'/tmp/dam-part-{chunk_index:02d}.mp4'
+scene.frame_set(frame_start)
+if chunk_index == 0:
+ bpy.ops.wm.save_as_mainfile(filepath='/tmp/hydroelectric-dam-pilot.blend')
 bpy.ops.render.render(animation=True)
