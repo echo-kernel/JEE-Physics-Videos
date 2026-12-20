@@ -23,7 +23,6 @@ scene.render.image_settings.color_mode='RGB'
 scene.render.film_transparent=False
 scene.view_settings.view_transform='AgX'
 scene.render.engine='BLENDER_EEVEE_NEXT'
-scene.eevee.taa_render_samples=32
 scene.world.color=(0.055,0.075,0.11)
 scene.render.image_settings.color_mode='RGB'
 
@@ -159,14 +158,11 @@ bpy.ops.object.camera_add(location=(48,-64,37)); cam=bpy.context.object; cam.nam
 keys=[(1,(48,-64,37),(0,1,8)),(180,(32,-44,26),(0,0,10)),(360,(20,-24,18),(4,5,8)),(540,(23,4,13),(5,15,5)),(720,(31,20,17),(3,17,7))]
 for f,pos,target in keys:
  cam.location=pos; look(cam,target); cam.keyframe_insert(data_path='location',frame=f); cam.keyframe_insert(data_path='rotation_euler',frame=f)
-for fc in cam.animation_data.action.fcurves:
- for kp in fc.keyframe_points: kp.interpolation='BEZIER'
 # Lighting and atmosphere.
 bpy.ops.object.light_add(type='SUN',location=(0,-20,45)); sun=bpy.context.object; sun.data.energy=2.2; sun.rotation_euler=(math.radians(28),math.radians(-25),math.radians(-32))
 bpy.ops.object.light_add(type='AREA',location=(0,-35,30)); area=bpy.context.object; area.data.energy=4500; area.data.shape='DISK'; area.data.size=25; look(area,(0,0,8))
 bpy.ops.object.light_add(type='AREA',location=(5,20,18)); fill=bpy.context.object; fill.data.energy=2200; fill.data.size=18; look(fill,(5,10,4))
 scene.use_nodes=True
-scene.node_tree.nodes['CompositorNodeComposite']
 # Set cinematic color and render.
 scene.render.image_settings.file_format='FFMPEG'
 scene.render.ffmpeg.format='MPEG4'; scene.render.ffmpeg.codec='H264'; scene.render.ffmpeg.constant_rate_factor='MEDIUM'
