@@ -202,4 +202,6 @@ class HydroDamCutaway(MovingCameraScene):
         self.play(FadeIn(b),run_time=.7)
         self.wait(holds[6])
         self.play(FadeOut(b),run_time=.7)
-        self.wait(max(0.0,duration-self.renderer.time))
+        final_hold = duration - self.renderer.time
+        if final_hold > 0.05:
+            self.wait(final_hold)
