@@ -33,7 +33,7 @@ s=bpy.context.scene
 engine=os.getenv("DAM_RENDER_ENGINE","BLENDER_EEVEE_NEXT").upper()
 if engine=="CYCLES_CPU":
  s.render.engine="CYCLES";s.cycles.device="CPU";s.cycles.samples=int(os.getenv("DAM_CYCLES_SAMPLES","16"))
- s.cycles.use_denoising=True;s.cycles.use_adaptive_sampling=True
+ s.cycles.use_denoising=True;s.cycles.denoiser="OPENIMAGEDENOISE";s.cycles.use_adaptive_sampling=True
 elif engine in ("BLENDER_EEVEE_NEXT","BLENDER_EEVEE"):
  try:s.render.engine="BLENDER_EEVEE_NEXT"
  except Exception:s.render.engine="BLENDER_EEVEE"
