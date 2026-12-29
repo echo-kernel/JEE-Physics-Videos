@@ -1,133 +1,148 @@
-name: Connect AI Blender Video
+name: Connect AI Blender Video - 20 Parallel Workers
 on:
   push:
     paths:
       - '.github/workflows/connect-ai-blender-video.yml'
   workflow_dispatch:
     inputs:
-      example:
-        description: Select a built-in 3D video scene
-        required: true
-        type: choice
-        options:
-          - logo-film
-          - night-shop
-          - gold-fractal
-          - pocket-watch
-        default: logo-film
       quality:
-        description: Draft is faster; final uses the example's full settings
+        description: Draft is faster; final uses full settings
         required: true
         type: choice
-        options:
-          - draft
-          - final
+        options: [draft, final]
         default: draft
-
 permissions:
   contents: read
-
 concurrency:
-  group: connect-ai-blender-video
+  group: connect-ai-blender-video-parallel
   cancel-in-progress: false
-
 jobs:
-  render:
-    name: Render selected Blender video
+  render-chunks:
+    name: "Render frames ${{ matrix.range }} (worker ${{ matrix.part }}/20)"
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include:
+          - { part: 1, range: "1-9" }
+          - { part: 2, range: "10-18" }
+          - { part: 3, range: "19-27" }
+          - { part: 4, range: "28-36" }
+          - { part: 5, range: "37-45" }
+          - { part: 6, range: "46-54" }
+          - { part: 7, range: "55-63" }
+          - { part: 8, range: "64-72" }
+          - { part: 9, range: "73-81" }
+          - { part: 10, range: "82-90" }
+          - { part: 11, range: "91-99" }
+          - { part: 12, range: "100-108" }
+          - { part: 13, range: "109-117" }
+          - { part: 14, range: "118-126" }
+          - { part: 15, range: "127-135" }
+          - { part: 16, range: "136-144" }
+          - { part: 17, range: "145-153" }
+          - { part: 18, range: "154-162" }
+          - { part: 19, range: "163-171" }
+          - { part: 20, range: "172-180" }
     steps:
       - name: Install FFmpeg and Blender prerequisites
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg wget xz-utils libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libgl1 libegl1 libwayland-client0 libwayland-egl1
-          ffmpeg -version | head -n 1
-          ffprobe -version | head -n 1
-
-      - name: Install supported Blender 4.2 LTS
+          sudo apt-get install -y --no-install-recommends ffmpeg curl xz-utils libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libgl1 libegl1 libwayland-client0 libwayland-egl1
+      - name: Install Blender 4.2.22
         run: |
           set -euo pipefail
-          BLENDER_VERSION=4.2.22
-          ARCHIVE="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
-          BASE_URL="https://mirror.blender.org/release/Blender4.2"
-          CHECKSUM="blender-${BLENDER_VERSION}.sha256"
-
-          # Use Blender's official mirror; verify the 334 MiB archive before extraction.
-          curl --fail --location --retry 4 --retry-all-errors --connect-timeout 30 \
-            "$BASE_URL/$ARCHIVE" -o "/tmp/$ARCHIVE"
-          curl --fail --location --retry 4 --retry-all-errors --connect-timeout 30 \
-            "$BASE_URL/$CHECKSUM" -o "/tmp/$CHECKSUM"
-          grep -F "$ARCHIVE" "/tmp/$CHECKSUM" | (cd /tmp && sha256sum --check --status -)
-          sudo tar -xJf "/tmp/$ARCHIVE" -C /opt
-          sudo ln -sfn "/opt/blender-${BLENDER_VERSION}-linux-x64/blender" /usr/local/bin/blender
-          blender --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
-          blender --background --factory-startup --python-expr "import bpy; assert bpy.app.version >= (4, 2, 0), bpy.app.version_string"
-
+          V=4.2.22
+          A="blender-${V}-linux-x64.tar.xz"
+          B="https://mirror.blender.org/release/Blender4.2"
+          curl --fail --location --retry 4 --retry-all-errors "${B}/${A}" -o "/tmp/${A}"
+          curl --fail --location --retry 4 --retry-all-errors "${B}/blender-${V}.sha256" -o /tmp/blender.sha256
+          grep -F "${A}" /tmp/blender.sha256 | (cd /tmp && sha256sum --check --status -)
+          sudo tar -xJf "/tmp/${A}" -C /opt
+          sudo ln -sfn "/opt/blender-${V}-linux-x64/blender" /usr/local/bin/blender
+          blender --background --factory-startup --python-expr "import bpy; assert bpy.app.version >= (4,2,0)"
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-
-      - name: Fetch pinned Connect AI Blender
+      - name: Fetch pinned renderer and prepare shot
         run: |
+          set -euo pipefail
           git clone https://github.com/wonseokjung/connect-ai-blender.git /tmp/connect-ai-blender
           git -C /tmp/connect-ai-blender checkout de6c9f7ad94783e15ac686f1a2adfb20c56f1049
-          node /tmp/connect-ai-blender/bin/cli.mjs doctor
-
-      - name: Render MP4
+          node /tmp/connect-ai-blender/bin/cli.mjs example logo-film --copy "$RUNNER_TEMP/logo-film"
+      - name: Render this worker's frame range
         env:
-          EXAMPLE: ${{ inputs.example || 'logo-film' }}
+          FRAME_RANGE: ${{ matrix.range }}
           QUALITY: ${{ inputs.quality || 'draft' }}
         run: |
           set -euo pipefail
           args=()
-          if [ "$QUALITY" = "draft" ]; then
-            args+=(--draft)
-          fi
-          # Connect AI Blender can occasionally produce an MP4 whose frame count is
-          # reported as NaN even though all PNG frames were rendered. Its own
-          # diagnostic explicitly recommends encoding again; rerunning the same
-          # recipe reuses the existing frame cache instead of rendering from zero.
-          render_ok=false
-          for attempt in 1 2; do
-            echo "Render/encode attempt $attempt of 2"
-            if node /tmp/connect-ai-blender/bin/cli.mjs example "$EXAMPLE" --video "$GITHUB_WORKSPACE/$EXAMPLE.mp4" "${args[@]}"; then
-              render_ok=true
-              break
-            fi
-            if [ "$attempt" -eq 1 ]; then
-              echo "First encode failed validation; retrying from cached rendered frames."
-              rm -f "$GITHUB_WORKSPACE/$EXAMPLE.mp4"
-            fi
-          done
-          if [ "$render_ok" != true ]; then
-            echo "::error::Connect AI Blender failed after one cached-frame re-encode retry."
-            exit 1
-          fi
-
-          test -s "$GITHUB_WORKSPACE/$EXAMPLE.mp4"
-          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,nb_frames -of json "$GITHUB_WORKSPACE/$EXAMPLE.mp4" | tee "$GITHUB_WORKSPACE/video-metadata.json"
+          if [ "$QUALITY" = "draft" ]; then args+=(--draft); fi
+          node /tmp/connect-ai-blender/bin/cli.mjs render "$RUNNER_TEMP/logo-film" --out "$RUNNER_TEMP/chunk-out" --frames "$FRAME_RANGE" "${args[@]}"
+          test -d "$RUNNER_TEMP/chunk-out/frames"
+          count=$(find "$RUNNER_TEMP/chunk-out/frames" -maxdepth 1 -name 'f_*.png' | wc -l)
+          test "$count" -eq 9
+          echo "Worker rendered $count frames in range $FRAME_RANGE"
+      - name: Upload rendered PNG frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.part }}
+          path: ${{ runner.temp }}/chunk-out/frames/*.png
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
+  assemble:
+    name: Assemble and validate final MP4
+    needs: render-chunks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Download all 20 frame chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          path: merged-frames
+          merge-multiple: true
+      - name: Verify frame sequence and encode MP4
+        run: |
+          set -euo pipefail
+          count=$(find merged-frames -maxdepth 1 -name 'f_*.png' | wc -l)
+          test "$count" -eq 180
+          python3 - <<'PY'
+          from pathlib import Path
+          nums = sorted(int(p.stem.split('_')[1]) for p in Path('merged-frames').glob('f_*.png'))
+          expected = list(range(1, 181))
+          if nums != expected:
+              raise SystemExit(f"Frame sequence mismatch: got {len(nums)} frames; missing={sorted(set(expected)-set(nums))}")
+          print("Verified all 180 unique frames, with no gaps.")
+          PY
+          QUALITY="${{ inputs.quality || 'draft' }}"
+          if [ "$QUALITY" = "draft" ]; then SIZE="scale=960:540"; else SIZE="scale=1920:1080"; fi
+          ffmpeg -y -framerate 30 -start_number 1 -i merged-frames/f_%05d.png -vf "${SIZE}:flags=lanczos,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709" -c:v libx264 -preset veryfast -crf 18 -r 30 -movflags +faststart logo-film-20way.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,nb_frames -of json logo-film-20way.mp4 | tee video-metadata.json
           python3 - <<'PY'
           import json
           from pathlib import Path
-          data = json.loads(Path("video-metadata.json").read_text())
-          streams = data.get("streams", [])
-          video = next((s for s in streams if s.get("codec_name")), None)
-          duration = float(data.get("format", {}).get("duration", 0) or 0)
-          if not video or duration <= 0:
-              raise SystemExit("Invalid MP4: missing video stream or positive duration")
-          frames = video.get("nb_frames")
-          if frames is not None and (not str(frames).isdigit() or int(frames) <= 0):
-              raise SystemExit(f"Invalid MP4 frame count: {frames}")
-          print(f"Validated MP4: {video.get('width')}x{video.get('height')}, {duration:.2f}s, frames={frames or 'not reported'}")
+          d=json.loads(Path('video-metadata.json').read_text())
+          v=next((x for x in d.get('streams',[]) if x.get('codec_name')),None)
+          dur=float(d.get('format',{}).get('duration',0) or 0)
+          if not v or dur < 5.9 or dur > 6.1 or int(v.get('nb_frames',0)) != 180:
+              raise SystemExit(f"Invalid output metadata: {d}")
+          print(f"Validated: {v['width']}x{v['height']}, {dur:.2f}s, {v['nb_frames']} frames")
           PY
-
-      - name: Upload rendered video
+      - name: Upload final MP4
         uses: actions/upload-artifact@v4
         with:
-          name: connect-ai-blender-${{ inputs.example || 'logo-film' }}-${{ inputs.quality || 'draft' }}
+          name: logo-film-20-parallel
           path: |
-            ${{ inputs.example || 'logo-film' }}.mp4
+            logo-film-20way.mp4
             video-metadata.json
           if-no-files-found: error
           compression-level: 0
