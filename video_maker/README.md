@@ -33,3 +33,8 @@ For a 10-minute lesson, aim for roughly 1,000–1,300 English words or a compara
 ## Quality checks
 
 The pipeline validates JSON, creates narration, checks all audio files, probes the final MP4 with ffprobe, and asserts the requested dimensions and duration. These automated checks do not replace listening to the narration or visually reviewing the complete video.
+
+
+## Imported 3D animation system
+
+A licensed upstream Blender studio is included at `3d-studio/` as a Git submodule. See [3D_STUDIO_UPSTREAM.md](3D_STUDIO_UPSTREAM.md) for attribution, license, desktop setup and submodule checkout instructions. Use the **3D Cartoon Demo Render** GitHub Actions workflow to produce a 10-second 720p or 1080p Blender animation artifact.
