@@ -30,6 +30,10 @@ All new lessons follow [the cursor-led teaching and PYQ production standard](cou
 
 This repository includes the MIT-licensed [EL4CTEO Blender Agent Skills](https://github.com/EL4CTEO/blender-skills) as a pinned Git submodule at `vendor/blender-skills`. See [the integration guide](class10-3d/BLENDER-SKILLS.md) for setup, attribution and quality-control workflow. The submodule must be initialized separately with `git submodule update --init --recursive`.
 
+## Connect AI Blender renderer
+
+A separate workflow can render the upstream Connect AI Blender example scenes to MP4. See [the integration guide](docs/CONNECT-AI-BLENDER.md) and run **Actions → Connect AI Blender Video**. This workflow renders pre-authored examples; arbitrary prompt-to-scene creation still requires a supported coding agent to author a shot.
+
 ## Experimental dual 3D production engines
 
 The repository now includes an experimental integration plan for [Cinematic Pipeline](https://github.com/Kitolochi/cinematic-pipeline) and [Stopmo Studio](https://github.com/bkrabach/stopmo-studio), pinned to reviewed upstream commits. See [the dual-pipeline architecture, compatibility limits and quality gates](docs/DUAL-3D-PIPELINE.md).
