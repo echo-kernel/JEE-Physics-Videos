@@ -32,11 +32,12 @@ jobs:
         run: |
           git clone https://github.com/Kitolochi/cinematic-pipeline.git /tmp/cinematic-pipeline
           git -C /tmp/cinematic-pipeline checkout 47c60def0f01baab87f110b503ecb9678f0133ee
-      - name: Install and test source
+      - name: Test source without broken upstream editable-install backend
         working-directory: /tmp/cinematic-pipeline
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e '.[dev]'
+          python -m pip install pytest ruff
+          export PYTHONPATH="$PWD/src"
           python -m pytest -q
           python examples/hello_cube.py
           test -s output/hello_cube/_render_script.py
