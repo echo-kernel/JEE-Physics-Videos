@@ -1,0 +1,92 @@
+name: 3D Cartoon Demo Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      resolution:
+        description: Render resolution
+        required: true
+        type: choice
+        options: [720p, 1080p]
+        default: 720p
+
+permissions:
+  contents: read
+
+concurrency:
+  group: 3d-cartoon-demo
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository and upstream 3D studio
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends blender ffmpeg
+          blender --version
+          ffmpeg -version | head -n 1
+
+      - name: Set requested render resolution
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${{ inputs.resolution }}" in
+            720p) WIDTH=1280; HEIGHT=720 ;;
+            1080p) WIDTH=1920; HEIGHT=1080 ;;
+            *) echo "Unsupported resolution"; exit 1 ;;
+          esac
+          SCRIPT="video_maker/3d-studio/scripts/fox_scene.py"
+          test -f "$SCRIPT"
+          sed -i "s/scene.render.resolution_x = 640/scene.render.resolution_x = $WIDTH/" "$SCRIPT"
+          sed -i "s/scene.render.resolution_y = 360/scene.render.resolution_y = $HEIGHT/" "$SCRIPT"
+          grep -n "resolution_[xy]" "$SCRIPT"
+
+      - name: Render 10-second procedural 3D animation
+        run: |
+          set -euo pipefail
+          blender --background --factory-startup \
+            --python video_maker/3d-studio/scripts/fox_scene.py -- \
+            --output-dir output \
+            --action demo \
+            --duration-seconds 10
+          test -s output/first_cartoon.mp4
+          test -s output/forest_fox.blend
+          test -s output/preview.png
+
+      - name: Verify MP4 dimensions and duration
+        shell: bash
+        run: |
+          set -euo pipefail
+          ffprobe -v error -select_streams v:0 \
+            -show_entries stream=codec_name,width,height,r_frame_rate \
+            -show_entries format=duration,size -of json output/first_cartoon.mp4 | tee output/video-report.json
+          if [ "${{ inputs.resolution }}" = "720p" ]; then
+            EXPECTED="1280,720"
+          else
+            EXPECTED="1920,1080"
+          fi
+          ACTUAL=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 output/first_cartoon.mp4)
+          test "$ACTUAL" = "$EXPECTED"
+          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/first_cartoon.mp4)
+          python -c "import sys; d=float(sys.argv[1]); assert 9.5 <= d <= 10.5, d" "$DURATION"
+
+      - name: Upload verified demo
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3d-cartoon-demo-${{ inputs.resolution }}
+          path: |
+            output/first_cartoon.mp4
+            output/forest_fox.blend
+            output/preview.png
+            output/video-report.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
