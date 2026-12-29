@@ -1,5 +1,8 @@
 name: Connect AI Blender Video
 on:
+  push:
+    paths:
+      - '.github/workflows/connect-ai-blender-video.yml'
   workflow_dispatch:
     inputs:
       example:
