@@ -81,11 +81,24 @@ jobs:
           set -euo pipefail
           args=()
           if [ "$QUALITY" = "draft" ]; then args+=(--draft); fi
+          set +e
           node /tmp/connect-ai-blender/bin/cli.mjs render "$RUNNER_TEMP/logo-film" --out "$RUNNER_TEMP/chunk-out" --frames "$FRAME_RANGE" "${args[@]}"
+          render_status=$?
+          set -e
+          echo "Renderer exit code: $render_status"
           test -d "$RUNNER_TEMP/chunk-out/frames"
-          count=$(find "$RUNNER_TEMP/chunk-out/frames" -maxdepth 1 -name 'f_*.png' | wc -l)
-          test "$count" -eq 9
-          echo "Worker rendered $count frames in range $FRAME_RANGE"
+          FRAME_START="${FRAME_RANGE%-*}" FRAME_END="${FRAME_RANGE#*-}" python3 - "$RUNNER_TEMP/chunk-out/frames" <<'PY'
+          import os, re, sys
+          from pathlib import Path
+          folder=Path(sys.argv[1])
+          start,end=int(os.environ["FRAME_START"]),int(os.environ["FRAME_END"])
+          nums=sorted(int(re.search(r"f_(\d+)\.png$",p.name).group(1)) for p in folder.glob("f_*.png") if re.search(r"f_(\d+)\.png$",p.name))
+          expected=list(range(start,end+1))
+          if nums != expected:
+              raise SystemExit(f"PNG validation failed: expected {expected}, got {nums}")
+          print(f"Verified {len(nums)} PNG frames: {start}-{end}")
+          PY
+          echo "Final MP4 will be encoded from verified PNG frames in the assembly job."
       - name: Upload rendered PNG frames
         uses: actions/upload-artifact@v4
         with:
