@@ -1,4 +1,4 @@
-name: Render 30-second CurioMotion teaser
+name: Render 30-second CurioMotion teaser (parallel scenes)
 
 on:
   push:
@@ -11,48 +11,80 @@ permissions:
   contents: read
 
 jobs:
-  render-teaser:
+  render:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - scene: Teaser01Hook
+            part: 01
+          - scene: Teaser02Motion
+            part: 02
+          - scene: Teaser03Visual
+            part: 03
+          - scene: Teaser04Brand
+            part: 04
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
-
       - name: Install rendering dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev pkg-config python3-dev
           python -m pip install --upgrade pip
           pip install manim==0.19.1
-
-      - name: Check scene syntax
+      - name: Syntax check
         run: python -m py_compile teaser/curiomotion_teaser.py
-
-      - name: Render 720p teaser at 30 FPS
-        run: manim -qm --fps 30 teaser/curiomotion_teaser.py CurioMotionTeaser
-
-      - name: Validate MP4
+      - name: Render scene in parallel
+        env:
+          SCENE: ${{ matrix.scene }}
+          PART: ${{ matrix.part }}
         run: |
-          VIDEO=$(find media/videos -type f -name "CurioMotionTeaser.mp4" | head -n 1)
+          manim -qm --fps 30 teaser/curiomotion_teaser.py "$SCENE"
+          VIDEO=$(find media/videos -type f -name "$SCENE.mp4" | head -n 1)
           test -n "$VIDEO"
-          ffprobe -v error -show_entries format=duration -show_entries stream=width,height,avg_frame_rate -of json "$VIDEO" | tee video-info.json
+          mkdir -p parts
+          cp "$VIDEO" "parts/part-$PART.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teaser-part-${{ matrix.part }}
+          path: parts/part-${{ matrix.part }}.mp4
+          retention-days: 3
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: teaser-part-*
+          path: parts
+          merge-multiple: true
+      - name: Join scenes and validate
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          printf "file '%s'\n" "$PWD/parts/part-01.mp4" "$PWD/parts/part-02.mp4" "$PWD/parts/part-03.mp4" "$PWD/parts/part-04.mp4" > concat.txt
+          ffmpeg -y -f concat -safe 0 -i concat.txt -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -an output.mp4
+          ffprobe -v error -show_entries format=duration -show_entries stream=width,height,avg_frame_rate -of json output.mp4 | tee info.json
           python - <<'PY'
           import json
-          d=json.load(open("video-info.json"))
+          d=json.load(open("info.json"))
           v=next(s for s in d["streams"] if s["codec_type"]=="video")
-          duration=float(d["format"]["duration"])
-          assert (v["width"],v["height"]) == (1280,720), v
-          assert v["avg_frame_rate"] == "30/1", v
-          assert 27 <= duration <= 35, duration
-          print(f"Validated teaser: {v['width']}x{v['height']} at {v['avg_frame_rate']}, {duration:.2f}s")
+          dur=float(d["format"]["duration"])
+          assert (v["width"],v["height"])==(1280,720),v
+          assert v["avg_frame_rate"]=="30/1",v
+          assert 27<=dur<=35,dur
+          print(f"Validated {v['width']}x{v['height']} at {v['avg_frame_rate']}, {dur:.2f}s")
           PY
           mkdir -p output
-          cp "$VIDEO" output/CurioMotion-30-Second-Teaser.mp4
-
+          cp output.mp4 output/CurioMotion-30-Second-Teaser.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: CurioMotion-30-Second-Teaser
