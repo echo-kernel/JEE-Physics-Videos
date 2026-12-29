@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   render:
-    name: "Blender 3D shot \${{ matrix.part }}/20"
+    name: "Blender 3D shot ${{ matrix.part }}/20"
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
@@ -31,27 +31,27 @@ jobs:
         run: |
           set -euo pipefail
           V=4.2.22
-          A="blender-\${V}-linux-x64.tar.xz"
+          A="blender-${V}-linux-x64.tar.xz"
           B="https://mirror.blender.org/release/Blender4.2"
-          curl --fail --location --retry 4 --retry-all-errors "\${B}/\${A}" -o "/tmp/\${A}"
-          curl --fail --location --retry 4 --retry-all-errors "\${B}/blender-\${V}.sha256" -o /tmp/blender.sha256
-          grep -F "\${A}" /tmp/blender.sha256 | (cd /tmp && sha256sum --check --status -)
-          sudo tar -xJf "/tmp/\${A}" -C /opt
-          sudo ln -sfn "/opt/blender-\${V}-linux-x64/blender" /usr/local/bin/blender
+          curl --fail --location --retry 4 --retry-all-errors "${B}/${A}" -o "/tmp/${A}"
+          curl --fail --location --retry 4 --retry-all-errors "${B}/blender-${V}.sha256" -o /tmp/blender.sha256
+          grep -F "${A}" /tmp/blender.sha256 | (cd /tmp && sha256sum --check --status -)
+          sudo tar -xJf "/tmp/${A}" -C /opt
+          sudo ln -sfn "/opt/blender-${V}-linux-x64/blender" /usr/local/bin/blender
           blender --background --factory-startup --python-expr "import bpy; print('Blender', bpy.app.version_string)"
       - name: Render 1.5-second cinematic 3D shot
         run: |
           set -euo pipefail
-          mkdir -p "frames/shot-\${{ matrix.part }}"
-          blender --background --factory-startup --python teaser/blender_cinematic_shot.py -- "\${{ matrix.part }}" "$PWD/frames/shot-\${{ matrix.part }}" 2>&1 | tee "blender-shot-\${{ matrix.part }}.log"
-          test "$(find "frames/shot-\${{ matrix.part }}" -maxdepth 1 -name 'frame_*.png' | wc -l)" -eq 45
-          ffmpeg -y -framerate 30 -i "frames/shot-\${{ matrix.part }}/frame_%04d.png" -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p "shot-\${{ matrix.part }}.mp4"
-          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "shot-\${{ matrix.part }}.mp4" | tee shot-duration.txt
-          test -s "shot-\${{ matrix.part }}.mp4"
+          mkdir -p "frames/shot-${{ matrix.part }}"
+          blender --background --factory-startup --python teaser/blender_cinematic_shot.py -- "${{ matrix.part }}" "$PWD/frames/shot-${{ matrix.part }}" 2>&1 | tee "blender-shot-${{ matrix.part }}.log"
+          test "$(find "frames/shot-${{ matrix.part }}" -maxdepth 1 -name 'frame_*.png' | wc -l)" -eq 45
+          ffmpeg -y -framerate 30 -i "frames/shot-${{ matrix.part }}/frame_%04d.png" -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p "shot-${{ matrix.part }}.mp4"
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "shot-${{ matrix.part }}.mp4" | tee shot-duration.txt
+          test -s "shot-${{ matrix.part }}.mp4"
       - uses: actions/upload-artifact@v4
         with:
-          name: shot-\${{ matrix.part }}
-          path: shot-\${{ matrix.part }}.mp4
+          name: shot-${{ matrix.part }}
+          path: shot-${{ matrix.part }}.mp4
           if-no-files-found: error
           compression-level: 0
           retention-days: 3
