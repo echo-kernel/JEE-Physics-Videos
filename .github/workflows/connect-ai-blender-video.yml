@@ -1,0 +1,79 @@
+name: Connect AI Blender Video
+on:
+  workflow_dispatch:
+    inputs:
+      example:
+        description: Select a built-in 3D video scene
+        required: true
+        type: choice
+        options:
+          - logo-film
+          - night-shop
+          - gold-fractal
+          - pocket-watch
+        default: logo-film
+      quality:
+        description: Draft is faster; final uses the example's full settings
+        required: true
+        type: choice
+        options:
+          - draft
+          - final
+        default: draft
+
+permissions:
+  contents: read
+
+concurrency:
+  group: connect-ai-blender-video
+  cancel-in-progress: false
+
+jobs:
+  render:
+    name: Render selected Blender video
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends blender ffmpeg
+          blender --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Fetch pinned Connect AI Blender
+        run: |
+          git clone https://github.com/wonseokjung/connect-ai-blender.git /tmp/connect-ai-blender
+          git -C /tmp/connect-ai-blender checkout de6c9f7ad94783e15ac686f1a2adfb20c56f1049
+          node /tmp/connect-ai-blender/bin/cli.mjs doctor
+
+      - name: Render MP4
+        env:
+          EXAMPLE: ${{ inputs.example }}
+          QUALITY: ${{ inputs.quality }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [ "$QUALITY" = "draft" ]; then
+            args+=(--draft)
+          fi
+          node /tmp/connect-ai-blender/bin/cli.mjs example "$EXAMPLE" --video "$GITHUB_WORKSPACE/$EXAMPLE.mp4" "${args[@]}"
+          test -s "$GITHUB_WORKSPACE/$EXAMPLE.mp4"
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of json "$GITHUB_WORKSPACE/$EXAMPLE.mp4" | tee "$GITHUB_WORKSPACE/video-metadata.json"
+
+      - name: Upload rendered video
+        uses: actions/upload-artifact@v4
+        with:
+          name: connect-ai-blender-${{ inputs.example }}-${{ inputs.quality }}
+          path: |
+            ${{ inputs.example }}.mp4
+            video-metadata.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
