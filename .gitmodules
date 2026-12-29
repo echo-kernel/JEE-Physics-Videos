@@ -1,3 +1,7 @@
+[submodule "vendor/blender-skills"]
+	path = vendor/blender-skills
+	url = https://github.com/EL4CTEO/blender-skills.git
+
 [submodule "video_maker/3d-studio"]
 	path = video_maker/3d-studio
 	url = https://github.com/AsimAslah/AI-Cartoon-Studio.git
