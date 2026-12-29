@@ -59,8 +59,8 @@ Return ONLY valid JSON with this exact shape:
 {{"title":"...","language":"{language}","sections":[{{"heading":"short heading","narration":"spoken paragraph","key_points":["point 1","point 2","point 3"],"visual":"short visual motif"}}]}}
 Create 8 to 12 sections and enough narration for approximately {minutes} minutes (roughly {minutes*115} to {minutes*135} words in English; use natural equivalent pacing in Hindi).
 Use simple explanations, accurate claims, smooth transitions, and a strong introduction and conclusion. Do not fabricate citations, exam questions, statistics, quotes or sources. Keep on-screen points concise. No markdown fences."""
-    endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + urllib.parse.quote(api_key)
-    payload = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.45, "responseMimeType": "application/json"}}
+    endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-helium:generateContent?key=" + urllib.parse.quote(api_key)
+    payload = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.45, "responseMimeType": "application/json", "maxOutputTokens": 8192}}
     req = urllib.request.Request(endpoint, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"}, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=180) as response:
