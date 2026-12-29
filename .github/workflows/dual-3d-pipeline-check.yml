@@ -38,7 +38,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install pytest ruff
           export PYTHONPATH="$PWD/src"
-          python -m pytest -q
+          python -m pytest -q tests/
           python examples/hello_cube.py
           test -s output/hello_cube/_render_script.py
           test -s output/hello_cube/scene.json
