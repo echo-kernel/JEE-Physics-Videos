@@ -47,14 +47,21 @@ jobs:
       - name: Install supported Blender 4.2 LTS
         run: |
           set -euo pipefail
-          BLENDER_VERSION=4.2.15
+          BLENDER_VERSION=4.2.22
           ARCHIVE="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
-          URL="https://download.blender.org/release/Blender4.2/${ARCHIVE}"
-          wget --https-only --tries=3 --timeout=30 "$URL" -O "/tmp/$ARCHIVE"
+          BASE_URL="https://mirror.blender.org/release/Blender4.2"
+          CHECKSUM="blender-${BLENDER_VERSION}.sha256"
+
+          # Use Blender's official mirror; verify the 334 MiB archive before extraction.
+          curl --fail --location --retry 4 --retry-all-errors --connect-timeout 30 \
+            "$BASE_URL/$ARCHIVE" -o "/tmp/$ARCHIVE"
+          curl --fail --location --retry 4 --retry-all-errors --connect-timeout 30 \
+            "$BASE_URL/$CHECKSUM" -o "/tmp/$CHECKSUM"
+          grep -F "$ARCHIVE" "/tmp/$CHECKSUM" | (cd /tmp && sha256sum --check --status -)
           sudo tar -xJf "/tmp/$ARCHIVE" -C /opt
           sudo ln -sfn "/opt/blender-${BLENDER_VERSION}-linux-x64/blender" /usr/local/bin/blender
           blender --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
-          blender --background --factory-startup --python-expr "import bpy, sys; assert bpy.app.version >= (4, 2, 0), bpy.app.version_string"
+          blender --background --factory-startup --python-expr "import bpy; assert bpy.app.version >= (4, 2, 0), bpy.app.version_string"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
