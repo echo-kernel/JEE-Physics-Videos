@@ -71,6 +71,10 @@ class TeaserShot(Scene):
         if sub.width > 11.0:
             sub.scale_to_fit_width(11.0)
         title = VGroup(headline, sub).arrange(DOWN, buff=0.28).move_to(UP * 0.9)
+        target_head = headline.get_center().copy()
+        target_sub = sub.get_center().copy()
+        headline.scale(0.18).move_to(LEFT * 8 + UP * 1.1).rotate(-6 * DEGREES)
+        sub.scale(0.35).move_to(RIGHT * 8 + DOWN * 2.2).rotate(4 * DEGREES)
 
         # Fast kinetic impact: title shoots in, flash punches the frame,
         # then a second line slams upward with sparks bursting outward.
@@ -85,7 +89,7 @@ class TeaserShot(Scene):
         visual = self.make_visual(kind)
 
         self.play(
-            headline.animate.scale(1).move_to(title[0].get_center()),
+            headline.animate.scale(1 / 0.18).rotate(6 * DEGREES).move_to(target_head),
             FadeIn(visual, scale=0.35),
             run_time=0.42,
             rate_func=rate_functions.ease_out_expo,
@@ -98,13 +102,13 @@ class TeaserShot(Scene):
         self.play(
             flash.animate.set_fill(WHITE, opacity=0),
             FadeOut(impact), FadeOut(rays),
-            sub.animate.move_to(title[1].get_center()),
+            sub.animate.scale(1 / 0.35).rotate(-4 * DEGREES).move_to(target_sub),
             run_time=0.24,
             rate_func=rate_functions.ease_out_cubic,
         )
         self.play(
-            headline.animate.move_to(title[0].get_center()),
-            sub.animate.move_to(title[1].get_center()),
+            headline.animate.move_to(target_head),
+            sub.animate.move_to(target_sub),
             run_time=0.12,
         )
         self.wait(0.34)
