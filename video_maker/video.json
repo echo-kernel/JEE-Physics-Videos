@@ -1,0 +1,60 @@
+{
+  "title": "How a Hydroelectric Dam Works",
+  "language": "en",
+  "sections": [
+    {
+      "heading": "The big idea",
+      "narration": "A hydroelectric dam converts the gravitational potential energy of stored water into electrical energy. The dam itself does not create energy. It stores water at a higher level, controls its flow, and directs that moving water through machinery designed to extract useful energy. In this lesson we will follow the complete path, from the reservoir to the transmission grid, and explain why each component is needed.",
+      "key_points": ["Stored water has gravitational potential energy", "Controlled flow turns a turbine", "A generator converts rotation into electricity"],
+      "visual": "ENERGY CONVERSION"
+    },
+    {
+      "heading": "The reservoir and dam wall",
+      "narration": "The reservoir is the large body of water held behind the dam. Because the water surface is higher than the powerhouse downstream, the water has gravitational potential energy relative to that lower level. The amount of energy available depends on the mass of water and the vertical height difference. The dam wall must resist the pressure of the stored water and transfer its load safely into the foundation and surrounding rock. Real dams are engineered using detailed geological surveys, structural calculations, spillway design and continuous monitoring.",
+      "key_points": ["Height difference is called the hydraulic head", "Water pressure increases with depth", "The foundation and valley geology matter"],
+      "visual": "RESERVOIR + HEAD"
+    },
+    {
+      "heading": "Intake, screens and gates",
+      "narration": "Water does not simply enter the turbine uncontrolled. It passes through an intake structure. Screens or trash racks stop large debris from entering the water passage. Gates regulate or shut off the flow so that equipment can be inspected and maintained. The intake is positioned and shaped to reduce unwanted turbulence and avoid drawing in excessive sediment. Operators monitor reservoir level, flow demand and equipment condition before changing the gate opening.",
+      "key_points": ["Screens keep debris out", "Gates regulate the flow", "Intake design protects downstream equipment"],
+      "visual": "CONTROLLED INTAKE"
+    },
+    {
+      "heading": "Penstock and water pressure",
+      "narration": "From the intake, water travels through a large pipe or tunnel called a penstock. The penstock carries water under pressure toward the turbine. Its diameter, material, supports and route are designed for the expected flow and pressure. When a valve closes too quickly, the moving water can produce a pressure surge known as water hammer. Hydropower systems therefore use carefully designed valves, surge tanks or other protection methods to control rapid changes in flow. The penstock is not just a pipe; it is a pressure-containing part of the power station.",
+      "key_points": ["Penstock carries pressurised water", "Pipe design depends on head and flow", "Water hammer must be controlled"],
+      "visual": "PRESSURE + FLOW"
+    },
+    {
+      "heading": "The turbine",
+      "narration": "Inside the powerhouse, moving water acts on the turbine runner. The runner is a rotating assembly with blades or buckets shaped for a particular operating range. Different sites use different turbine types. Pelton turbines are suited to high head and lower flow, while Francis and Kaplan turbines serve other combinations of head and flow. Water transfers energy to the runner and leaves with less useful energy than it had before. The turbine converts hydraulic energy into mechanical rotational energy on a shaft.",
+      "key_points": ["Water transfers energy to the runner", "Pelton, Francis and Kaplan suit different sites", "The shaft carries mechanical power"],
+      "visual": "TURBINE RUNNER"
+    },
+    {
+      "heading": "Generator and electricity",
+      "narration": "The turbine shaft turns a generator. In a typical generator, a rotating magnetic field moves relative to stationary windings. This changing magnetic flux induces an electrical voltage according to electromagnetic induction. When the generator is connected to an electrical load, current can flow and electrical power is delivered. The turbine and generator are matched so that the machine operates near its intended speed and frequency. Sensors and control systems continuously monitor temperature, vibration, voltage, current and other operating conditions.",
+      "key_points": ["Rotation drives the generator", "Electromagnetic induction produces voltage", "Controls maintain safe operation"],
+      "visual": "ELECTROMAGNETIC INDUCTION"
+    },
+    {
+      "heading": "Transformer and transmission grid",
+      "narration": "The electricity then passes through electrical equipment and usually a transformer. For a given amount of transmitted power, increasing voltage allows current to be lower. Lower current reduces resistive heating losses in transmission lines because those losses depend on current squared times resistance. The transformer therefore raises voltage for efficient long-distance transmission. At substations closer to consumers, other transformers reduce voltage to levels suitable for distribution. Protection systems isolate faults to help keep the grid safe and stable.",
+      "key_points": ["Transformers change AC voltage", "Higher transmission voltage reduces current", "Substations step voltage down near users"],
+      "visual": "POWER TO THE GRID"
+    },
+    {
+      "heading": "Spillway and flood safety",
+      "narration": "A dam must also manage water that cannot or should not pass through the turbines. A spillway provides a controlled route for excess reservoir water, especially during heavy rainfall and floods. Its shape, gates, chute and energy-dissipation structures are designed to move water downstream without damaging the dam or river channel. Safe operation depends on forecasting, reservoir rules, inspections, emergency planning and communication with communities downstream. The spillway is a safety system, not a wasted part of the power station.",
+      "key_points": ["Spillways pass excess water safely", "Energy dissipators reduce destructive flow", "Flood planning is essential"],
+      "visual": "SPILLWAY SAFETY"
+    },
+    {
+      "heading": "Efficiency, limits and recap",
+      "narration": "Not all the energy in the water becomes useful electricity. Some is lost through turbulence, friction, leakage, mechanical resistance, electrical resistance and heat. The overall efficiency is the electrical power delivered divided by the hydraulic power available at the turbine, with the exact boundary depending on what equipment is included. Hydropower output also depends on water availability, environmental flow requirements, sediment, maintenance and grid demand. The complete chain is reservoir, intake, penstock, turbine, generator, transformer and transmission grid, with the spillway providing a separate route for excess water. That is how a hydroelectric dam turns a controlled flow of water into electricity.",
+      "key_points": ["Every conversion stage has losses", "Output depends on head and flow", "Reservoir → turbine → generator → grid"],
+      "visual": "COMPLETE ENERGY CHAIN"
+    }
+  ]
+}
