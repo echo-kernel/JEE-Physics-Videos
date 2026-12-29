@@ -19,7 +19,7 @@ permissions:
 
 concurrency:
   group: 3d-cartoon-demo
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   render:
@@ -54,17 +54,48 @@ jobs:
           sed -i "s/scene.render.resolution_y = 360/scene.render.resolution_y = $HEIGHT/" "$SCRIPT"
           grep -n "resolution_[xy]" "$SCRIPT"
 
-      - name: Render 10-second procedural 3D animation
+      - name: Build scene and preview
         run: |
           set -euo pipefail
-          blender --background --factory-startup \
-            --python video_maker/3d-studio/scripts/fox_scene.py -- \
-            --output-dir output \
-            --action demo \
+          blender --background --factory-startup \\
+            --python video_maker/3d-studio/scripts/fox_scene.py -- \\
+            --output-dir output \\
+            --preview-only \\
+            --action demo \\
             --duration-seconds 10
-          test -s output/first_cartoon.mp4
           test -s output/forest_fox.blend
           test -s output/preview.png
+
+      - name: Render frames in parallel (4 workers)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p output/frames
+          pids=()
+          for chunk in 0 1 2 3; do
+            START=$((chunk * 60 + 1))
+            END=$(((chunk + 1) * 60))
+            (
+              blender --background output/forest_fox.blend --threads 1 \\
+                --python-expr "import bpy; s=bpy.context.scene; s.frame_start=$START; s.frame_end=$END; s.render.image_settings.file_format='PNG'; s.render.filepath='output/frames/frame_'; bpy.ops.render.render(animation=True)"
+            ) >"output/worker-$chunk.log" 2>&1 &
+            pids+=("$!")
+          done
+          status=0
+          for pid in "${pids[@]}"; do wait "$pid" || status=1; done
+          if [ "$status" -ne 0 ]; then
+            cat output/worker-*.log
+            exit 1
+          fi
+          test "$(find output/frames -maxdepth 1 -name 'frame_*.png' | wc -l)" -eq 240
+
+      - name: Encode parallel-rendered frames into MP4
+        run: |
+          set -euo pipefail
+          ffmpeg -y -framerate 24 -start_number 1 -i output/frames/frame_%04d.png \\
+            -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p \\
+            -movflags +faststart output/first_cartoon.mp4
+          test -s output/first_cartoon.mp4
 
       - name: Verify MP4 dimensions and duration
         shell: bash
