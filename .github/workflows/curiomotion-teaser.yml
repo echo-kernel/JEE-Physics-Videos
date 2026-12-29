@@ -1,125 +1,99 @@
-name: Render 30-second CurioMotion teaser (20 parallel shots)
-
+name: Render cinematic CurioMotion teaser with Blender (20 parallel shots)
 on:
   push:
     branches: [main]
     paths:
-      - "teaser/curiomotion_teaser.py"
+      - "teaser/blender_cinematic_shot.py"
       - ".github/workflows/curiomotion-teaser.yml"
-
+  workflow_dispatch:
 permissions:
   contents: read
-
+concurrency:
+  group: curiomotion-blender-cinematic-teaser
+  cancel-in-progress: false
 jobs:
   render:
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
+    name: "Blender 3D shot \${{ matrix.part }}/20"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       max-parallel: 20
       matrix:
-        include:
-          - scene: Teaser01Hook_P01
-            part: 01
-          - scene: Teaser01Hook_P02
-            part: 02
-          - scene: Teaser01Hook_P03
-            part: 03
-          - scene: Teaser01Hook_P04
-            part: 04
-          - scene: Teaser01Hook_P05
-            part: 05
-          - scene: Teaser02Motion_P01
-            part: 06
-          - scene: Teaser02Motion_P02
-            part: 07
-          - scene: Teaser02Motion_P03
-            part: 08
-          - scene: Teaser02Motion_P04
-            part: 09
-          - scene: Teaser02Motion_P05
-            part: 10
-          - scene: Teaser03Visual_P01
-            part: 11
-          - scene: Teaser03Visual_P02
-            part: 12
-          - scene: Teaser03Visual_P03
-            part: 13
-          - scene: Teaser03Visual_P04
-            part: 14
-          - scene: Teaser03Visual_P05
-            part: 15
-          - scene: Teaser04Brand_P01
-            part: 16
-          - scene: Teaser04Brand_P02
-            part: 17
-          - scene: Teaser04Brand_P03
-            part: 18
-          - scene: Teaser04Brand_P04
-            part: 19
-          - scene: Teaser04Brand_P05
-            part: 20
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-          cache: pip
-      - name: Install rendering dependencies
+      - name: Install Blender, display and FFmpeg dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev pkg-config python3-dev texlive-latex-base texlive-latex-extra dvisvgm
-          python -m pip install --upgrade pip
-          pip install manim==0.19.1
-      - name: Syntax check
-        run: python -m py_compile teaser/curiomotion_teaser.py
-      - name: Render independent shot
-        env:
-          SCENE: ${{ matrix.scene }}
-          PART: ${{ matrix.part }}
+          sudo apt-get install -y --no-install-recommends ffmpeg curl xz-utils libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libgl1 libegl1 libwayland-client0 libwayland-egl1
+      - name: Install Blender 4.2.22
         run: |
-          manim -qm --fps 30 teaser/curiomotion_teaser.py "$SCENE"
-          VIDEO=$(find media/videos -type f -name "$SCENE.mp4" | head -n 1)
-          test -n "$VIDEO"
-          mkdir -p parts
-          cp "$VIDEO" "parts/part-$PART.mp4"
+          set -euo pipefail
+          V=4.2.22
+          A="blender-\${V}-linux-x64.tar.xz"
+          B="https://mirror.blender.org/release/Blender4.2"
+          curl --fail --location --retry 4 --retry-all-errors "\${B}/\${A}" -o "/tmp/\${A}"
+          curl --fail --location --retry 4 --retry-all-errors "\${B}/blender-\${V}.sha256" -o /tmp/blender.sha256
+          grep -F "\${A}" /tmp/blender.sha256 | (cd /tmp && sha256sum --check --status -)
+          sudo tar -xJf "/tmp/\${A}" -C /opt
+          sudo ln -sfn "/opt/blender-\${V}-linux-x64/blender" /usr/local/bin/blender
+          blender --background --factory-startup --python-expr "import bpy; print('Blender', bpy.app.version_string)"
+      - name: Render 1.5-second cinematic 3D shot
+        run: |
+          set -euo pipefail
+          mkdir -p "frames/shot-\${{ matrix.part }}"
+          blender --background --factory-startup --python teaser/blender_cinematic_shot.py -- "\${{ matrix.part }}" "$PWD/frames/shot-\${{ matrix.part }}" 2>&1 | tee "blender-shot-\${{ matrix.part }}.log"
+          test "$(find "frames/shot-\${{ matrix.part }}" -maxdepth 1 -name 'frame_*.png' | wc -l)" -eq 45
+          ffmpeg -y -framerate 30 -i "frames/shot-\${{ matrix.part }}/frame_%04d.png" -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p "shot-\${{ matrix.part }}.mp4"
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "shot-\${{ matrix.part }}.mp4" | tee shot-duration.txt
+          test -s "shot-\${{ matrix.part }}.mp4"
       - uses: actions/upload-artifact@v4
         with:
-          name: teaser-part-${{ matrix.part }}
-          path: parts/part-${{ matrix.part }}.mp4
+          name: shot-\${{ matrix.part }}
+          path: shot-\${{ matrix.part }}.mp4
+          if-no-files-found: error
+          compression-level: 0
           retention-days: 3
-
   assemble:
+    name: Assemble and validate Blender teaser
     needs: render
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
       - uses: actions/download-artifact@v4
         with:
-          pattern: teaser-part-*
-          path: parts
+          pattern: shot-*
+          path: shots
           merge-multiple: true
-      - name: Join shots and validate
+      - name: Join 20 Blender shots and validate
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
-          for i in $(seq -w 1 20); do test -s "parts/part-$i.mp4"; done
-          for i in $(seq -w 1 20); do printf "file '%s'\\n" "$PWD/parts/part-$i.mp4"; done > concat.txt
-          ffmpeg -y -f concat -safe 0 -i concat.txt -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -an output.mp4
-          ffprobe -v error -show_entries format=duration -show_entries stream=width,height,avg_frame_rate -of json output.mp4 | tee info.json
-          python - <<'PY'
+          set -euo pipefail
+          for i in $(seq 1 20); do test -s "shots/shot-$i.mp4"; done
+          for i in $(seq 1 20); do printf "file '%s'\n" "$PWD/shots/shot-$i.mp4"; done > concat.txt
+          ffmpeg -y -f concat -safe 0 -i concat.txt -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -r 30 -an CurioMotion-Blender-Teaser.mp4
+          ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate,nb_frames -of json CurioMotion-Blender-Teaser.mp4 | tee video-metadata.json
+          python3 - <<'PY'
           import json
-          d=json.load(open("info.json"))
-          v=next(s for s in d["streams"] if s["codec_type"]=="video")
-          dur=float(d["format"]["duration"])
+          d=json.load(open("video-metadata.json"))
+          v=next(s for s in d["streams"] if "width" in s)
+          duration=float(d["format"]["duration"])
           assert (v["width"],v["height"])==(1280,720),v
-          assert v["avg_frame_rate"]=="30/1",v
-          assert 25<=dur<=35,dur
-          print(f"Validated {v['width']}x{v['height']} at {v['avg_frame_rate']}, {dur:.2f}s")
+          assert v["r_frame_rate"]=="30/1",v
+          assert 28 <= duration <= 32, duration
+          print(f"Validated Blender MP4: {v['width']}x{v['height']} at {v['r_frame_rate']}, {duration:.2f}s")
           PY
-          mkdir -p output
-          cp output.mp4 output/CurioMotion-30-Second-Teaser.mp4
       - uses: actions/upload-artifact@v4
         with:
-          name: CurioMotion-30-Second-Teaser
-          path: output/CurioMotion-30-Second-Teaser.mp4
+          name: CurioMotion-Blender-Cinematic-Teaser
+          path: |
+            CurioMotion-Blender-Teaser.mp4
+            video-metadata.json
+          if-no-files-found: error
+          compression-level: 0
           retention-days: 7
