@@ -103,7 +103,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
           for i in $(seq -w 1 20); do test -s "parts/part-$i.mp4"; done
-          for i in $(seq -w 1 20); do printf "file '%s'\\n" "$PWD/parts/part-$i.mp4"; done > concat.txt
+          for i in $(seq -w 1 20); do printf "file '%s'\n" "$PWD/parts/part-$i.mp4"; done > concat.txt
           ffmpeg -y -f concat -safe 0 -i concat.txt -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -an output.mp4
           ffprobe -v error -show_entries format=duration -show_entries stream=width,height,avg_frame_rate -of json output.mp4 | tee info.json
           python - <<'PY'
