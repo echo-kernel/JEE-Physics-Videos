@@ -1,0 +1,66 @@
+name: Dual 3D Pipeline Source Checks
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/dual-3d-pipeline-check.yml'
+      - 'docs/DUAL-3D-PIPELINE.md'
+  pull_request:
+    paths:
+      - '.github/workflows/dual-3d-pipeline-check.yml'
+      - 'docs/DUAL-3D-PIPELINE.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dual-3d-pipeline-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cinematic-pipeline:
+    name: Cinematic Pipeline source checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch pinned upstream source
+        run: |
+          git clone https://github.com/Kitolochi/cinematic-pipeline.git /tmp/cinematic-pipeline
+          git -C /tmp/cinematic-pipeline checkout 47c60def0f01baab87f110b503ecb9678f0133ee
+      - name: Install and test source
+        working-directory: /tmp/cinematic-pipeline
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e '.[dev]'
+          python -m pytest -q
+          python examples/hello_cube.py
+          test -s output/hello_cube/_render_script.py
+          test -s output/hello_cube/scene.json
+
+  stopmo-studio:
+    name: Stopmo Studio source checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Fetch pinned upstream source
+        run: |
+          git clone https://github.com/bkrabach/stopmo-studio.git /tmp/stopmo-studio
+          git -C /tmp/stopmo-studio checkout 4813bfd72a7cd543ce1dc5e381a8a1e0d86b7185
+      - name: Install and run upstream source checks
+        working-directory: /tmp/stopmo-studio
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e '.[dev]'
+          python tools/check_public_tree.py
+          python -m pytest -q
+          bash -n tools/bl.sh tools/install_voice_tools.sh
+          python -m stopmo.cli --help
