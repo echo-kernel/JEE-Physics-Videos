@@ -29,3 +29,9 @@ All new lessons follow [the cursor-led teaching and PYQ production standard](cou
 ## Blender production skills
 
 This repository includes the MIT-licensed [EL4CTEO Blender Agent Skills](https://github.com/EL4CTEO/blender-skills) as a pinned Git submodule at `vendor/blender-skills`. See [the integration guide](class10-3d/BLENDER-SKILLS.md) for setup, attribution and quality-control workflow. The submodule must be initialized separately with `git submodule update --init --recursive`.
+
+## Experimental dual 3D production engines
+
+The repository now includes an experimental integration plan for [Cinematic Pipeline](https://github.com/Kitolochi/cinematic-pipeline) and [Stopmo Studio](https://github.com/bkrabach/stopmo-studio), pinned to reviewed upstream commits. See [the dual-pipeline architecture, compatibility limits and quality gates](docs/DUAL-3D-PIPELINE.md).
+
+Run **Actions → Dual 3D Pipeline Source Checks → Run workflow** to test both pinned source projects. These checks validate source/tests and scene-script generation only; they do not yet render a Blender video or certify visual quality.
