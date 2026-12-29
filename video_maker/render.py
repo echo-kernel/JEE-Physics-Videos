@@ -236,6 +236,10 @@ def main():
     raw_video, raw_audio = WORK / "joined_video.mp4", WORK / "joined_audio.wav"
     run(["ffmpeg", "-hide_banner", "-loglevel", "warning", "-y", "-f", "concat", "-safe", "0", "-i", video_list, "-c", "copy", raw_video])
     run(["ffmpeg", "-hide_banner", "-loglevel", "warning", "-y", "-f", "concat", "-safe", "0", "-i", audio_list, "-c", "copy", raw_audio])
+    spoken_seconds = sum(durations)
+    target_seconds = args.duration * 60
+    if spoken_seconds < target_seconds * 0.85 or spoken_seconds > target_seconds * 1.15:
+        raise RuntimeError(f"Narration length is {spoken_seconds/60:.1f} min; target is {args.duration} min. Adjust the script length and rerun. The pipeline refuses to create a mostly-silent or heavily-truncated video.")
     subtitles = WORK / "subtitles.srt"
     make_srt(data["sections"], durations, subtitles)
     final = ROOT / "automated-video.mp4"
