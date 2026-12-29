@@ -37,13 +37,24 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - name: Install Blender and FFmpeg
+      - name: Install FFmpeg and Blender prerequisites
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends blender ffmpeg
-          blender --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
+          sudo apt-get install -y --no-install-recommends ffmpeg wget xz-utils libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libgl1 libegl1 libwayland-client0 libwayland-egl1
           ffmpeg -version | head -n 1
           ffprobe -version | head -n 1
+
+      - name: Install supported Blender 4.2 LTS
+        run: |
+          set -euo pipefail
+          BLENDER_VERSION=4.2.15
+          ARCHIVE="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          URL="https://download.blender.org/release/Blender4.2/${ARCHIVE}"
+          wget --https-only --tries=3 --timeout=30 "$URL" -O "/tmp/$ARCHIVE"
+          sudo tar -xJf "/tmp/$ARCHIVE" -C /opt
+          sudo ln -sfn "/opt/blender-${BLENDER_VERSION}-linux-x64/blender" /usr/local/bin/blender
+          blender --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
+          blender --background --factory-startup --python-expr "import bpy, sys; assert bpy.app.version >= (4, 2, 0), bpy.app.version_string"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -58,8 +69,8 @@ jobs:
 
       - name: Render MP4
         env:
-          EXAMPLE: ${{ inputs.example }}
-          QUALITY: ${{ inputs.quality }}
+          EXAMPLE: ${{ inputs.example || 'logo-film' }}
+          QUALITY: ${{ inputs.quality || 'draft' }}
         run: |
           set -euo pipefail
           args=()
@@ -73,9 +84,9 @@ jobs:
       - name: Upload rendered video
         uses: actions/upload-artifact@v4
         with:
-          name: connect-ai-blender-${{ inputs.example }}-${{ inputs.quality }}
+          name: connect-ai-blender-${{ inputs.example || 'logo-film' }}-${{ inputs.quality || 'draft' }}
           path: |
-            ${{ inputs.example }}.mp4
+            ${{ inputs.example || 'logo-film' }}.mp4
             video-metadata.json
           if-no-files-found: error
           compression-level: 0
