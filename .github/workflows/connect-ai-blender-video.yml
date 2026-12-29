@@ -84,9 +84,43 @@ jobs:
           if [ "$QUALITY" = "draft" ]; then
             args+=(--draft)
           fi
-          node /tmp/connect-ai-blender/bin/cli.mjs example "$EXAMPLE" --video "$GITHUB_WORKSPACE/$EXAMPLE.mp4" "${args[@]}"
+          # Connect AI Blender can occasionally produce an MP4 whose frame count is
+          # reported as NaN even though all PNG frames were rendered. Its own
+          # diagnostic explicitly recommends encoding again; rerunning the same
+          # recipe reuses the existing frame cache instead of rendering from zero.
+          render_ok=false
+          for attempt in 1 2; do
+            echo "Render/encode attempt $attempt of 2"
+            if node /tmp/connect-ai-blender/bin/cli.mjs example "$EXAMPLE" --video "$GITHUB_WORKSPACE/$EXAMPLE.mp4" "${args[@]}"; then
+              render_ok=true
+              break
+            fi
+            if [ "$attempt" -eq 1 ]; then
+              echo "First encode failed validation; retrying from cached rendered frames."
+              rm -f "$GITHUB_WORKSPACE/$EXAMPLE.mp4"
+            fi
+          done
+          if [ "$render_ok" != true ]; then
+            echo "::error::Connect AI Blender failed after one cached-frame re-encode retry."
+            exit 1
+          fi
+
           test -s "$GITHUB_WORKSPACE/$EXAMPLE.mp4"
-          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of json "$GITHUB_WORKSPACE/$EXAMPLE.mp4" | tee "$GITHUB_WORKSPACE/video-metadata.json"
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,nb_frames -of json "$GITHUB_WORKSPACE/$EXAMPLE.mp4" | tee "$GITHUB_WORKSPACE/video-metadata.json"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("video-metadata.json").read_text())
+          streams = data.get("streams", [])
+          video = next((s for s in streams if s.get("codec_name")), None)
+          duration = float(data.get("format", {}).get("duration", 0) or 0)
+          if not video or duration <= 0:
+              raise SystemExit("Invalid MP4: missing video stream or positive duration")
+          frames = video.get("nb_frames")
+          if frames is not None and (not str(frames).isdigit() or int(frames) <= 0):
+              raise SystemExit(f"Invalid MP4 frame count: {frames}")
+          print(f"Validated MP4: {video.get('width')}x{video.get('height')}, {duration:.2f}s, frames={frames or 'not reported'}")
+          PY
 
       - name: Upload rendered video
         uses: actions/upload-artifact@v4
