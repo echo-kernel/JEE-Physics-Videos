@@ -66,15 +66,15 @@ jobs:
           test -s output/forest_fox.blend
           test -s output/preview.png
 
-      - name: Render frames in parallel (15 workers)
+      - name: Render frames in parallel (20 workers)
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p output/frames
           pids=()
-          for chunk in $(seq 0 14); do
-            START=$((chunk * 16 + 1))
-            END=$(((chunk + 1) * 16))
+          for chunk in $(seq 0 19); do
+            START=$((chunk * 12 + 1))
+            END=$(((chunk + 1) * 12))
             (
               blender --background output/forest_fox.blend --threads 1 \
                 --python-expr "import bpy; s=bpy.context.scene; s.frame_start=$START; s.frame_end=$END; s.render.image_settings.file_format='PNG'; s.render.filepath='output/frames/frame_'; bpy.ops.render.render(animation=True)"
