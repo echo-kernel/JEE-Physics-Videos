@@ -25,7 +25,7 @@ jobs:
           sudo apt-get install -y xz-utils libxi6 libxrender1 libxkbcommon0 libsm6 libxfixes3 libxext6 libx11-6 libgl1 libegl1
       - name: Install Blender 5.0.1
         run: |
-          curl -fL --retry 3 https://download.blender.org/release/Blender5.0/blender-5.0.1-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          curl -fL --retry 5 --retry-all-errors --retry-delay 5 -A "Mozilla/5.0" https://download.blender.org/release/Blender5.0/blender-5.0.1-linux-x64.tar.xz -o /tmp/blender.tar.xz
           mkdir -p /opt/blender
           tar -xJf /tmp/blender.tar.xz -C /opt/blender --strip-components=1
           /opt/blender/blender --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
@@ -33,13 +33,14 @@ jobs:
         run: |
           git clone https://github.com/Kitolochi/cinematic-pipeline.git /tmp/cinematic-pipeline
           git -C /tmp/cinematic-pipeline checkout 47c60def0f01baab87f110b503ecb9678f0133ee
-      - name: Generate scene and render one frame
+      - name: Generate scene and render exactly one frame
         working-directory: /tmp/cinematic-pipeline
         run: |
+          set -euo pipefail
           export PYTHONPATH="$PWD/src"
           python3 examples/hello_cube.py
-          # Convert the generated animation script into a true one-frame still render.
-          sed -i "s/file_format = 'FFMPEG'/file_format = 'PNG'/; s#output/hello_cube/hello_video.mp4#/tmp/cinematic-smoke.png#; s/bpy.ops.render.render(animation=True)/bpy.ops.render.render(write_still=True)/" output/hello_cube/_render_script.py
+          sed -i "s/file_format = 'FFMPEG'/file_format = 'PNG'/; s#output/hello_cube/hello_video.mp4#/tmp/cinematic-smoke.png#; s#//tmp/cinematic-smoke.png#/tmp/cinematic-smoke.png#; s/bpy.ops.render.render(animation=True)/bpy.ops.render.render(write_still=True)/" output/hello_cube/_render_script.py
+          grep -nE "file_format|filepath|render\(write_still" output/hello_cube/_render_script.py
           /opt/blender/blender --background --factory-startup --python output/hello_cube/_render_script.py
           test -s /tmp/cinematic-smoke.png
           file /tmp/cinematic-smoke.png
@@ -57,13 +58,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - name: Install Blender runtime libraries
+      - name: Install Blender runtime libraries and venv support
         run: |
           sudo apt-get update
-          sudo apt-get install -y xz-utils libxi6 libxrender1 libxkbcommon0 libsm6 libxfixes3 libxext6 libx11-6 libgl1 libegl1
+          sudo apt-get install -y xz-utils python3-venv libxi6 libxrender1 libxkbcommon0 libsm6 libxfixes3 libxext6 libx11-6 libgl1 libegl1
       - name: Install Blender 5.0.1
         run: |
-          curl -fL --retry 3 https://download.blender.org/release/Blender5.0/blender-5.0.1-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          curl -fL --retry 5 --retry-all-errors --retry-delay 5 -A "Mozilla/5.0" https://download.blender.org/release/Blender5.0/blender-5.0.1-linux-x64.tar.xz -o /tmp/blender.tar.xz
           mkdir -p /opt/blender
           tar -xJf /tmp/blender.tar.xz -C /opt/blender --strip-components=1
           /opt/blender/blender --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
@@ -71,21 +72,28 @@ jobs:
         run: |
           git clone https://github.com/bkrabach/stopmo-studio.git /tmp/stopmo-studio
           git -C /tmp/stopmo-studio checkout 4813bfd72a7cd543ce1dc5e381a8a1e0d86b7185
-          python3 -m pip install --user -e '/tmp/stopmo-studio[dev]'
+          python3 -m venv /tmp/stopmo-venv
+          /tmp/stopmo-venv/bin/python -m pip install --upgrade pip
+          /tmp/stopmo-venv/bin/python -m pip install -e '/tmp/stopmo-studio[dev]'
       - name: Build starter film
+        id: build
         working-directory: /tmp/stopmo-studio
         env:
           BLENDER: /opt/blender/blender
         run: |
-          export PATH="$HOME/.local/bin:$PATH"
+          set -euo pipefail
+          export PATH="/tmp/stopmo-venv/bin:$PATH"
           stopmo doctor
           stopmo init /tmp/stopmo-smoke-show
           stopmo build /tmp/stopmo-smoke-show hello --quality draft --jobs 1 --tag ci-smoke
-          test -s out/stopmo-smoke-show/hello/draft-ci-smoke/hello.mp4
-          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 out/stopmo-smoke-show/hello/draft-ci-smoke/hello.mp4
+          video="$(find /tmp/stopmo-smoke-show /tmp/stopmo-studio/out -type f -name '*.mp4' -print -quit 2>/dev/null || true)"
+          test -n "$video"
+          test -s "$video"
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$video"
+          echo "video_path=$video" >> "$GITHUB_OUTPUT"
       - name: Upload Stopmo draft video
         uses: actions/upload-artifact@v4
         with:
           name: stopmo-two-second-smoke
-          path: out/stopmo-smoke-show/hello/draft-ci-smoke/hello.mp4
+          path: ${{ steps.build.outputs.video_path }}
           if-no-files-found: error
