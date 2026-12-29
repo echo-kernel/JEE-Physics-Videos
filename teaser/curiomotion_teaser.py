@@ -60,7 +60,7 @@ class TeaserShot(Scene):
             arrow = Arrow(LEFT*1.2+DOWN*.35, RIGHT*2.2+DOWN*.35, color=CYAN, buff=0, stroke_width=6)
             return VGroup(track, ball, arrow)
         if kind in ("force", "equation"):
-            eq = MathTex(r"\\vec F = m\\vec a", color=GOLD).scale(1.55)
+            eq = MathTex(r"\vec F = m\vec a", color=GOLD).scale(1.55)
             arr = Arrow(LEFT*2+DOWN*1.45, RIGHT*2+DOWN*1.45, color=CYAN, buff=0, stroke_width=7)
             return VGroup(eq, arr).arrange(DOWN, buff=.4)
         if kind in ("graph", "slope", "curve"):
