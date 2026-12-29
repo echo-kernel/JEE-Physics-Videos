@@ -17,7 +17,7 @@ jobs:
   cinematic-render:
     name: Cinematic Pipeline one-frame Blender render
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 12
     steps:
       - name: Install Blender runtime libraries
         run: |
@@ -38,18 +38,24 @@ jobs:
         run: |
           export PYTHONPATH="$PWD/src"
           python3 examples/hello_cube.py
-          # This CI job renders a still, not a movie. Use PNG output with Blender.
-          sed -i "s/file_format = 'FFMPEG'/file_format = 'PNG'/" output/hello_cube/_render_script.py
-          /opt/blender/blender --background --factory-startup --python output/hello_cube/_render_script.py --render-frame 1
-          test -s /tmp/0001.png
+          # Convert the generated animation script into a true one-frame still render.
+          sed -i "s/file_format = 'FFMPEG'/file_format = 'PNG'/; s#output/hello_cube/hello_video.mp4#/tmp/cinematic-smoke.png#; s/bpy.ops.render.render(animation=True)/bpy.ops.render.render(write_still=True)/" output/hello_cube/_render_script.py
+          /opt/blender/blender --background --factory-startup --python output/hello_cube/_render_script.py
+          test -s /tmp/cinematic-smoke.png
+          file /tmp/cinematic-smoke.png
           mkdir -p output/hello_cube/smoke
-          cp /tmp/0001.png output/hello_cube/smoke/frame-0001.png
-          file output/hello_cube/smoke/frame-0001.png
+          cp /tmp/cinematic-smoke.png output/hello_cube/smoke/frame-0001.png
+      - name: Upload one-frame smoke image
+        uses: actions/upload-artifact@v4
+        with:
+          name: cinematic-one-frame-smoke
+          path: /tmp/cinematic-pipeline/output/hello_cube/smoke/frame-0001.png
+          if-no-files-found: error
 
   stopmo-render:
     name: Stopmo Studio two-second draft render
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 15
     steps:
       - name: Install Blender runtime libraries
         run: |
@@ -77,3 +83,9 @@ jobs:
           stopmo build /tmp/stopmo-smoke-show hello --quality draft --jobs 1 --tag ci-smoke
           test -s out/stopmo-smoke-show/hello/draft-ci-smoke/hello.mp4
           ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 out/stopmo-smoke-show/hello/draft-ci-smoke/hello.mp4
+      - name: Upload Stopmo draft video
+        uses: actions/upload-artifact@v4
+        with:
+          name: stopmo-two-second-smoke
+          path: out/stopmo-smoke-show/hello/draft-ci-smoke/hello.mp4
+          if-no-files-found: error
