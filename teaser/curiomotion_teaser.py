@@ -45,7 +45,7 @@ class CurioMotionTeaser(Scene):
         b = Text("FINALLY MADE SENSE?", font_size=58, weight=HEAVY, color=CYAN)
         title = VGroup(a, b).arrange(DOWN, buff=0.16)
         self.play(FadeIn(title, shift=0.35*UP, scale=0.92), run_time=1.0)
-        self.wait(1.0)
+        self.wait(3.5)
         self.play(FadeOut(title), FadeOut(particles), run_time=0.55)
 
     def motion_sequence(self):
@@ -62,7 +62,7 @@ class CurioMotionTeaser(Scene):
         velocity = MathTex(r"\vec v", color=GOLD).scale(1.2).next_to(arrow, UP, buff=0.15)
         equation = MathTex(r"\vec F = m\vec a", color=WHITE).scale(1.25).move_to(DOWN*2.0)
         self.play(GrowArrow(arrow), FadeIn(velocity), Write(equation), run_time=0.9)
-        self.wait(0.65)
+        self.wait(2.8)
         self.play(*[FadeOut(x) for x in [heading, track, trail, ball, arrow, velocity, equation]], run_time=0.45)
 
     def visual_learning(self):
@@ -82,7 +82,7 @@ class CurioMotionTeaser(Scene):
             Text("REAL JEE QUESTIONS", font_size=25, color=WHITE, weight=BOLD)
         ).arrange(RIGHT, buff=0.55).to_edge(DOWN, buff=0.55)
         self.play(FadeIn(tags, shift=0.2*UP), run_time=0.65)
-        self.wait(0.7)
+        self.wait(2.8)
         self.play(*[FadeOut(x) for x in [title, axes, curve, dot, tags]], run_time=0.5)
 
     def brand_end(self):
@@ -100,4 +100,4 @@ class CurioMotionTeaser(Scene):
                     color=GOLD, weight=BOLD).next_to(lockup, DOWN, buff=0.42)
         handle = Text("@curiomotionexplains", font_size=23, color=MUTED).next_to(line, DOWN, buff=0.25)
         self.play(FadeIn(line), FadeIn(handle), run_time=0.6)
-        self.wait(2.0)
+        self.wait(5.0)
