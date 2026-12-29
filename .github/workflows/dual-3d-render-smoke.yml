@@ -1,0 +1,77 @@
+name: Dual 3D Engine Render Smoke Tests
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/dual-3d-render-smoke.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dual-3d-render-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cinematic-render:
+    name: Cinematic Pipeline one-frame Blender render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Install Blender runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xz-utils libxi6 libxrender1 libxkbcommon0 libsm6 libxfixes3 libxext6 libx11-6 libgl1 libegl1
+      - name: Install Blender 5.0.1
+        run: |
+          curl -fL --retry 3 https://download.blender.org/release/Blender5.0/blender-5.0.1-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p /opt/blender
+          tar -xJf /tmp/blender.tar.xz -C /opt/blender --strip-components=1
+          /opt/blender/blender --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
+      - name: Fetch pinned Cinematic Pipeline
+        run: |
+          git clone https://github.com/Kitolochi/cinematic-pipeline.git /tmp/cinematic-pipeline
+          git -C /tmp/cinematic-pipeline checkout 47c60def0f01baab87f110b503ecb9678f0133ee
+      - name: Generate scene and render one frame
+        working-directory: /tmp/cinematic-pipeline
+        run: |
+          python3 -m pip install --user pytest
+          export PYTHONPATH="$PWD/src"
+          python3 examples/hello_cube.py
+          /opt/blender/blender --background --factory-startup --python output/hello_cube/_render_script.py --render-frame 1
+          test -s output/hello_cube/hello_0001.png || find output/hello_cube -type f -maxdepth 3 -print
+          find output/hello_cube -type f -name '*.png' -size +0c | grep -q .
+
+  stopmo-render:
+    name: Stopmo Studio two-second draft render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Install Blender runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xz-utils libxi6 libxrender1 libxkbcommon0 libsm6 libxfixes3 libxext6 libx11-6 libgl1 libegl1
+      - name: Install Blender 5.0.1
+        run: |
+          curl -fL --retry 3 https://download.blender.org/release/Blender5.0/blender-5.0.1-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p /opt/blender
+          tar -xJf /tmp/blender.tar.xz -C /opt/blender --strip-components=1
+          /opt/blender/blender --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
+      - name: Fetch and install pinned Stopmo Studio
+        run: |
+          git clone https://github.com/bkrabach/stopmo-studio.git /tmp/stopmo-studio
+          git -C /tmp/stopmo-studio checkout 4813bfd72a7cd543ce1dc5e381a8a1e0d86b7185
+          python3 -m pip install --user -e '/tmp/stopmo-studio[dev]'
+      - name: Build starter film
+        working-directory: /tmp/stopmo-studio
+        env:
+          BLENDER: /opt/blender/blender
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          stopmo doctor
+          stopmo init /tmp/stopmo-smoke-show
+          stopmo build /tmp/stopmo-smoke-show hello --quality draft --jobs 1 --tag ci-smoke
+          test -s out/stopmo-smoke-show/hello/draft-ci-smoke/hello.mp4
+          /opt/blender/blender --version
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 out/stopmo-smoke-show/hello/draft-ci-smoke/hello.mp4
