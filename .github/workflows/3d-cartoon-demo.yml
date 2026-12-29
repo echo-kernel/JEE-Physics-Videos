@@ -9,6 +9,10 @@ on:
         type: choice
         options: [720p, 1080p]
         default: 720p
+  push:
+    paths:
+      - '.gitmodules'
+      - '.github/workflows/3d-cartoon-demo.yml'
 
 permissions:
   contents: read
@@ -38,7 +42,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          case "${{ inputs.resolution }}" in
+          case "${{ inputs.resolution || '720p' }}" in
             720p) WIDTH=1280; HEIGHT=720 ;;
             1080p) WIDTH=1920; HEIGHT=1080 ;;
             *) echo "Unsupported resolution"; exit 1 ;;
@@ -68,7 +72,7 @@ jobs:
           ffprobe -v error -select_streams v:0 \
             -show_entries stream=codec_name,width,height,r_frame_rate \
             -show_entries format=duration,size -of json output/first_cartoon.mp4 | tee output/video-report.json
-          if [ "${{ inputs.resolution }}" = "720p" ]; then
+          if [ "${{ inputs.resolution || '720p' }}" = "720p" ]; then
             EXPECTED="1280,720"
           else
             EXPECTED="1920,1080"
@@ -81,7 +85,7 @@ jobs:
       - name: Upload verified demo
         uses: actions/upload-artifact@v4
         with:
-          name: 3d-cartoon-demo-${{ inputs.resolution }}
+          name: 3d-cartoon-demo-${{ inputs.resolution || '720p' }}
           path: |
             output/first_cartoon.mp4
             output/forest_fox.blend
